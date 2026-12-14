@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mamelons d'or</title><link rel="stylesheet" href="/tel.css"></head>
+<body><main id="z"></main><footer id="jets" hidden><p>Jeter un truc sur la télé :</p><div class="jets"></div></footer>
+<div id="mini" hidden><canvas></canvas><p></p></div>
+<div id="ardoise" hidden></div>
+<script src="/jeux.js"></script>
+<script src="/esquisse.js"></script>
+<script>
+'use strict';
+const z = document.querySelector('#z'), jets = document.querySelector('#jets');
+const au = l => l[Math.random() * l.length | 0];
+let id = null, flux, v, montre = false, etapeVue = -1, cle = '';
+try { id = localStorage.getItem('mamelon'); } catch {}
+function h(t, c, ...e) { const n = document.createElement(t); if (c) n.className = c; n.append(...e.flat().filter(x => x != null)); return n; }
+const api = d => fetch('/api', { method: 'POST', body: JSON.stringify({ id, ...d }) })
+  .then(async r => ({ ok: r.ok, ...(await r.json()) })).catch(() => ({ ok: false, err: 'Pas de connexion au jeu.' }));
+
+let veille = 0;
+async function inscription(msg = '') {
+  cle = ''; jets.hidden = true; clearTimeout(veille);
+  const err = h('p', 'err', msg), liste = h('div', 'surnoms');
+  z.replaceChildren(h('h1', '', "Qui veut gagner des mamelons d'or"), h('p', '', 'Touche ton surnom. Non, tu ne peux pas en changer.'), err, liste);
+  let sig = '';
+  const tour = async () => {
+    let noms = null;
+    try { noms = await (await fetch('/noms')).json(); } catch { err.textContent = 'Pas de connexion au jeu. Je réessaie…'; }
+    if (!liste.isConnected) return;
+    veille = setTimeout(tour, 2500);
+    if (!noms || JSON.stringify(noms) === sig) return;
+    sig = JSON.stringify(noms);
+    liste.replaceChildren(...noms.map(n => {
+      const b = h('button', 'surnom', h('i', '', n.av), h('span', '', n.alias, h('small', '', n.pris ? 'déjà pris' : n.nom)));
+      b.disabled = n.pris;
+      b.onclick = async () => {
+        const r = await api({ a: 'rejoindre', nom: n.nom });
+        if (!r.ok) { err.textContent = r.err; return; }
+        clearTimeout(veille); id = r.id; try { localStorage.setItem('mamelon', id); } catch {}
+        connecter();
+      };
+      return b;
+    }));
+  };
+  tour();
+}
+function connecter() {
+  if (flux) flux.close();
+  flux = new EventSource('/flux?role=joueur&id=' + encodeURIComponent(id));
+  flux.addEventListener('etat', e => { v = JSON.parse(e.data); decalage = v.maintenant - Date.now(); afficher(); });
+  flux.addEventListener('jeu', e => { if (vueJeu) { const d = JSON.parse(e.data); vueJeu.recevoir(d); if (navigator.vibrate && d.ev.some(x => x[3] === vueJeu.moi && x[0] !== 'choc')) navigator.vibrate(120); } });
+  flux.onerror = () => { if (flux.readyState === 2) inscription(); };
+}
+// ---------- manette du sumo et du sprint : tout l'ecran est un bouton ----------
+const mini = document.querySelector('#mini'), sid = Math.random().toString(36).slice(2);
+let decalage = 0, vueJeu = null, partie = null, tapes = 0, envoyees = 0, appui = false;
+const jouer = d => fetch('/api', { method: 'POST', body: JSON.stringify({ a: 'jouer', id, partie, sid, ...d }) }).catch(() => {});
+function manette() {
+  const t = v.t, moi = v.p === 'mini' && t.etat === 'ouvert' ? t.equipe.findIndex(x => x.id === id) : -1;
+  mini.hidden = moi < 0;
+  if (moi < 0) { vueJeu = null; partie = null; appui = false; return; }
+  if (partie === t.partie && vueJeu) return;
+  partie = t.partie; tapes = envoyees = 0; appui = false;
+  vueJeu = creerVueJeu(mini.querySelector('canvas'), t.jeu, t.equipe, moi); vueJeu.moi = moi; vueJeu.jeu = t.jeu;
+  mini.querySelector('p').textContent = t.jeu === 'sumo' ? 'MAINTIENS pour foncer · LÂCHE pour tourner' : 'TAPE ! TAPE ! TAPE !';
+}
+// sumo : envois dans l'ordre, un seul a la fois, pour qu'un « lache » n'arrive jamais avant son « appuie »
+let enCours = false, dernier = null, quand = 0;
+async function pousser() {
+  if (enCours || !vueJeu || vueJeu.jeu !== 'sumo') return;
+  if (dernier === appui && !(appui && Date.now() - quand > 400)) return;
+  enCours = true; const b = appui; await jouer({ b }); dernier = b; quand = Date.now(); enCours = false;
+  if (b !== appui) pousser();
+}
+mini.addEventListener('pointerdown', e => { e.preventDefault(); if (!vueJeu) return; mini.classList.add('on'); if (vueJeu.jeu === 'sumo') { appui = true; pousser(); } else tapes++; });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { mini.classList.remove('on'); appui = false; pousser(); });
+for (const n of ['touchstart', 'touchmove', 'touchend', 'contextmenu']) mini.addEventListener(n, e => e.preventDefault(), { passive: false });
+setInterval(() => { if (!vueJeu) return; if (vueJeu.jeu === 'sumo') pousser(); else if (tapes !== envoyees) { envoyees = tapes; jouer({ n: tapes }); } }, 70);
+(function boucle(t) { requestAnimationFrame(boucle); if (vueJeu) vueJeu.dessine(t || performance.now()); })();
+// ---------- esquisse : le telephone devient un carnet ----------
+const ardoise = document.querySelector('#ardoise');
+let carnet = null; // le travail en cours : { cle, k, partie, valeur(), envoye, enCours }
+function fermerCarnet() { carnet = null; ardoise.hidden = true; ardoise.replaceChildren(); }
+async function envoyerCarnet(fini) {
+  const c = carnet; if (!c || (c.enCours && !fini)) return null;
+  while (c.enCours) await new Promise(ok => setTimeout(ok, 30)); // un seul envoi a la fois : le dernier gagne
+  const val = c.valeur(), s = JSON.stringify(val);
+  if (!fini && s === c.envoye) return null;
+  c.enCours = true;
+  const r = await api({ a: 'carnet', partie: c.partie, k: c.k, v: val, fini });
+  c.enCours = false; if (r.ok) c.envoye = s;
+  return r;
+}
+setInterval(() => envoyerCarnet(false), 500);
+setInterval(() => { const s = ardoise.querySelector('.reste'); if (s && v && v.t) s.textContent = Math.max(0, Math.ceil((v.t.fin - Date.now() - decalage) / 1000)); }, 200);
+function ouvrirCarnet() {
+  const x = v.tache && !v.tache.fini ? v.tache : null;
+  if (!x) { if (!ardoise.hidden) fermerCarnet(); return; }
+  const c = v.t.partie + x.k;
+  if (carnet && carnet.cle === c) return; // deja en train de dessiner : on ne touche a rien
+  carnet = { cle: c, k: x.k, partie: v.t.partie };
+  ardoise.hidden = false; ardoise.scrollTop = 0;
+  if (navigator.vibrate) navigator.vibrate(80);
+  const dessin = x.quoi === 'dessin', err = h('p', 'err'), ok = h('button', 'gros', dessin ? "FINI, C'EST DE L'ART" : 'ENVOYER');
+  const valider = async () => { ok.disabled = true; const r = await envoyerCarnet(true); ok.disabled = false; if (r && !r.ok) err.textContent = r.err; };
+  const haut = h('div', 'titre', h('div', '', dessin ? 'Dessine :' : "C'est quoi, ça ?", dessin ? h('big', '', x.texte) : null), h('b', 'reste'));
+  if (dessin) { ok.onclick = valider; ardoise.replaceChildren(haut, ...planche(x.brouillon || [], x.encre || 0), ok, err); }
+  else {
+    const i = h('input'), f = h('form', 'saisie', i, ok, err);
+    i.maxLength = 50; i.placeholder = 'Je vois…'; i.autocomplete = 'off'; i.enterKeyHint = 'send'; i.setAttribute('aria-label', 'Ce que tu vois'); i.value = x.brouillon || '';
+    f.onsubmit = e => { e.preventDefault(); valider(); };
+    carnet.valeur = () => i.value;
+    ardoise.replaceChildren(haut, f, x.dessin.length ? feuille(x.dessin, 800) : h('div', 'carte', h('big', '', 'Page blanche'), "L'artiste n'a rien rendu. Invente."));
+  }
+  carnet.envoye = JSON.stringify(carnet.valeur());
+}
+const GOMME = 9; // derniere encre : blanc
+function planche(traits, encre) {
+  const toile = feuille(traits, 800), c = toile.getContext('2d'); toile.classList.add('ici');
+  let coul = encre, taille = 0, trace = null, doigt = null, corbeille = null, nombres = 0;
+  const refaire = () => { nombres = traits.reduce((n, t) => n + t[2].length, 0); peindre(toile, traits); };
+  refaire(); carnet.valeur = () => traits;
+  const point = e => { const r = toile.getBoundingClientRect(), b = x => Math.max(0, Math.min(1000, Math.round(x * 1000))); return [b((e.clientX - r.left) / r.width), b((e.clientY - r.top) / r.height)]; };
+  toile.onpointerdown = e => {
+    e.preventDefault(); if (doigt != null || nombres > 11900 || traits.length >= 600) return;
+    doigt = e.pointerId; trace = [coul, taille, point(e)]; traits.push(trace); nombres += 2; corbeille = null; trait(c, trace);
+    try { toile.setPointerCapture(doigt); } catch {}
+  };
+  toile.onpointermove = e => {
+    if (e.pointerId !== doigt) return;
+    const l = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const x of l.length ? l : [e]) {
+      const p = trace[2], [a, b] = point(x), n = p.length;
+      if (Math.hypot(a - p[n - 2], b - p[n - 1]) < 5 || nombres > 11990) continue;
+      p.push(a, b); nombres += 2; trait(c, trace, n - 2);
+    }
+  };
+  toile.onpointerup = toile.onpointercancel = e => { if (e.pointerId === doigt) doigt = trace = null; };
+  const groupe = (cls, l, choisir) => { l.forEach((b, i) => { b.onclick = () => { l.forEach(y => y.classList.toggle('on', y === b)); choisir(i); }; }); l[0].classList.add('on'); return h('div', cls, l); };
+  const bouton = (nom, ...dedans) => { const b = h('button', '', ...dedans); b.setAttribute('aria-label', nom); return b; };
+  const pointes = groupe('pointes', ['trait fin', 'trait moyen', 'gros trait'].map((nom, i) => { const r = h('i'); r.style.width = r.style.height = [6, 14, 26][i] + 'px'; r.style.background = ENCRES[encre][1]; const b = bouton(nom, r); b.classList.add('mine'); return b; }), i => { taille = i; });
+  const gomme = bouton('gomme', '🧽');
+  gomme.onclick = () => { coul = coul === GOMME ? encre : GOMME; gomme.classList.toggle('on', coul === GOMME); };
+  const annuler = bouton('Annuler', '↩'), vider = bouton('Tout effacer', '🗑');
+  annuler.onclick = () => { if (doigt != null) return; if (corbeille) { traits.push(...corbeille); corbeille = null; } else traits.pop(); refaire(); }; // rattrape aussi la poubelle
+  vider.onclick = () => { if (doigt != null || !traits.length) return; corbeille = traits.splice(0); refaire(); };
+  pointes.append(gomme, annuler, vider);
+  return [toile, pointes];
+}
+const carte = (a, b) => h('div', 'carte', h('big', '', a), b || '');
+function afficher() {
+  const moi = v.joueurs.find(j => j.id === id);
+  if (!moi) { flux.close(); fermerCarnet(); return inscription('Tu as été viré du plateau. Reviens !'); }
+  jets.hidden = false;
+  if (v.etape !== etapeVue) { etapeVue = v.etape; montre = false; }
+  manette(); ouvrirCarnet();
+  const rang = [...v.joueurs].sort((a, b) => b.score - a.score).findIndex(j => j.id === id) + 1;
+  const k = JSON.stringify([v.etape, v.t && v.t.etat, v.t && v.t.montre, v.moi, moi.nom, moi.av, moi.score, rang, v.mot, montre, v.props, v.fini, v.t && v.t.reponse, v.t && v.t.cle, v.tache && v.tache.fini]);
+  if (k === cle) return;
+  cle = k;
+  const o = [h('div', 'haut', h('span', '', moi.av + ' ' + moi.nom), h('b', '', moi.score + ' 🏆'))];
+  if (v.p === 'lobby') o.push(carte("T'es dedans.", 'Le présentateur va lancer le jeu. En attendant, défoule-toi en bas.'));
+  else if (v.p === 'intro') o.push(carte(v.manche.titre, v.manche.intro));
+  else if (v.p === 'fiche') o.push(v.fiche.alias === moi.nom ? carte("C'est TOI.", 'Lève-toi. Salue la foule. Assume.') : carte(v.fiche.alias, 'Applaudis. Ou jette-lui un truc.'));
+  else if (v.p === 'mots') {
+    if (!v.mot) o.push(carte('Tu regardes cette partie', 'Tu joueras à la suivante.'));
+    else {
+      const b = h('button', 'gros', montre ? 'CACHER' : 'VOIR MON MOT SECRET');
+      b.onclick = () => { montre = !montre; afficher(); };
+      o.push(carte(montre ? v.mot : '🤫', montre ? (v.mot === 'PAS DE MOT' ? "Personne d'autre ne le sait. Écoute les autres, invente, et fais semblant." : 'Ne le dis à personne.') : 'Cache ton écran avant de regarder.'), b, montre && v.mot === 'PAS DE MOT' ? null : h('p', '', "Tu es peut-être l'undercover. Personne ne te préviendra."));
+    }
+  } else if (v.p === 'mini') {
+    if (v.t.etat === 'revele') { const r = v.t.resultats.findIndex(x => x.id === id); o.push(r < 0 ? carte('Fini !', 'Tu étais spectateur.') : carte((r ? r + 1 + 'e' : '1er !') + '  +' + v.t.resultats[r].points, v.t.resultats[r].detail)); }
+    else o.push(carte(v.manche.titre, v.t.regles), h('p', '', v.t.etat === 'attente' ? 'Prépare tes pouces, le présentateur va lancer.' : 'La partie a commencé sans toi. Tu joueras la prochaine.'));
+  } else if (v.p === 'esquisse') {
+    const t = v.t, r = t.resultats && t.resultats.find(x => x.id === id);
+    if (t.etat === 'attente') o.push(carte(v.manche.titre, t.regles), h('p', '', 'Échauffe ton doigt, le présentateur va distribuer les carnets.'));
+    else if (t.etat === 'ouvert') o.push(v.tache ? carte('Rendu !', 'Plus de retouches. On attend les autres artistes.') : carte('Trop tard', 'La partie a commencé sans toi. Tu joueras la prochaine.'));
+    else if (t.etat === 'feuillette') o.push(carte('Regarde la télé', t.feuille.de === moi.nom ? "C'est TON carnet. Vois ce qu'ils en ont fait." : `Le carnet de ${t.feuille.de}. Assume ta page.`));
+    else o.push(r ? carte(r.points ? '+' + r.points : 'Zéro.', r.detail) : carte('Fini !', 'Tu étais spectateur.'));
+  } else if (v.p === 'gout') gouter(o);
+  else if (v.t) reponses(o);
+  else o.push(carte(rang === 1 ? '1er !' : rang + 'e', v.p !== 'final' ? 'pour le moment' : rang === 1 ? "Le mamelon d'or est à toi." : "Le mamelon d'or t'échappe. Comme le reste."));
+  z.replaceChildren(...o.filter(Boolean));
+}
+// chips : propositions libres, jugees en direct par le presentateur
+function gouter(o) {
+  const t = v.t, l = v.props, ok = l.some(x => x.v === 'exact'), mi = l.some(x => x.v === 'partiel'), attente = l.some(x => !x.v), reste = t.max - l.length;
+  if (t.etat === 'revele') { const g = t.gains[id] || 0; o.push(carte(g ? '+' + g : 'Zéro.', "C'était : " + t.reponse)); }
+  else if (ok) o.push(carte('🎯 EXACT !', `Le max de points : ${t.gain}. Savoure en silence.`));
+  else if (t.etat === 'verrou') o.push(carte("C'est fermé.", attente ? 'Le jury regarde ta dernière proposition.' : mi ? 'Tu étais tout près : la moitié des points.' : 'Regarde la télé.'));
+  else if (attente) o.push(carte('⏳', 'Le présentateur juge ta proposition…'));
+  else if (!reste) o.push(carte("Plus d'essais.", mi ? 'Tu étais tout près : la moitié des points.' : 'Rien. Absolument rien.'));
+  else {
+    const f = h('form', 'saisie'), i = h('input'), err = h('p', 'err'), b = h('button', 'gros', 'ENVOYER');
+    i.maxLength = 40; i.placeholder = 'Goût de…'; i.autocomplete = 'off'; i.enterKeyHint = 'send'; i.setAttribute('aria-label', 'Ta proposition');
+    f.onsubmit = async e => { e.preventDefault(); b.disabled = true; const r = await api({ a: 'proposer', txt: i.value }); b.disabled = false; if (!r.ok) err.textContent = r.err; };
+    f.append(h('p', '', v.q.texte), i, b, err, h('p', '', `Encore ${reste} essai${reste > 1 ? 's' : ''}.` + (mi ? ` Tu as déjà ${Math.round(t.gain / 2)} points assurés, cherche le mot exact !` : '')));
+    o.push(f);
+  }
+  const DIT = { exact: '🎯 Exact', partiel: '🔥 Presque', non: '❌ Non' };
+  [...l].reverse().forEach(x => o.push(h('div', 'prop ' + (x.v || ''), h('span', '', x.txt), h('b', '', DIT[x.v] || '⏳'))));
+}
+function reponses(o) {
+  const t = v.t, fini = t.etat === 'revele';
+  if (fini) { const g = t.gains[id] || 0; o.push(carte(g ? '+' + g : au(['Zéro.', 'Aïe.', 'Gênant.', 'Rien du tout.']), g ? 'mamelons' : 'Le jury est déçu.')); }
+  else if (v.exclu) { o.push(carte("C'est TA playlist", 'Fais semblant de rien. +50 par personne qui se trompe.')); return; }
+  else if (t.etat === 'annonce') o.push(carte('👀', t.montre ? 'Les candidates arrivent…' : 'Regarde bien la playlist sur la télé.'));
+  else if (t.etat === 'verrou') o.push(h('p', '', 'Réponses verrouillées. Regarde la télé.'));
+  else o.push(h('p', '', v.moi != null ? "C'est noté. Plus de retour en arrière." : v.q.texte));
+  t.opts.forEach((x, i) => {
+    const b = h('button', 'rep' + (v.moi === i ? ' on' : '') + (fini && (t.bonnes || [t.bonne]).includes(i) ? ' bon' : ''), h('span', '', x.av || 'ABCDEFGHIJKL'[i]), x.label, x.sous ? h('small', '', x.sous) : null);
+    b.disabled = t.etat !== 'ouvert' || v.moi != null || (v.p === 'vote' && x.pid === id);
+    b.onclick = () => {
+      z.querySelectorAll('.rep').forEach(y => { y.disabled = true; }); b.classList.add('on');
+      if (navigator.vibrate) navigator.vibrate(40);
+      api({ a: 'repondre', c: i }).then(r => { if (!r.ok) { cle = ''; afficher(); } });
+    };
+    o.push(b);
+  });
+}
+['🧀', '🥔', '🐓', '🧦', '🎅', '🦐'].forEach(o => { const b = h('button', '', o); b.onclick = () => api({ a: 'lancer', o }); document.querySelector('.jets').append(b); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && id && v) connecter(); });
+id ? connecter() : inscription();
+</script></body></html>

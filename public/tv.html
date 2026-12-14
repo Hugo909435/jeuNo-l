@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Mamelons d'or : la télé</title>
+<link rel="stylesheet" href="/tv.css"></head>
+<body>
+<div id="scene">
+  <canvas id="fond" width="960" height="540"></canvas>
+  <div id="ui"></div>
+  <div id="joueurs"></div>
+  <div id="bandeau"><b>FLASH INFO</b><div><span id="defile"></span></div></div>
+  <canvas id="chaos" width="1920" height="1080"></canvas>
+  <div id="popups"></div>
+  <div id="flash"></div>
+  <div id="admin" hidden><b>QR SECRET DU PRÉSENTATEUR</b><img alt="QR code de la régie"><span>Scanne vite, puis touche A pour cacher.</span></div>
+  <div id="coupure" hidden>CONNEXION AU JEU PERDUE…</div>
+  <button id="allumer"><span>ALLUMER LA TÉLÉ</span><small><u>A : QR secret pour piloter depuis ton téléphone</u><br>Espace : suite &nbsp; ← : retour &nbsp; M : mains &nbsp; C : chaos &nbsp; P : popup &nbsp; S : son &nbsp; F : plein écran</small></button>
+</div>
+<video id="mains" src="/media/mains.webm" muted loop playsinline autoplay></video>
+<script src="/jeux.js"></script>
+<script src="/esquisse.js"></script>
+<script src="/tv.js"></script>
+</body></html>

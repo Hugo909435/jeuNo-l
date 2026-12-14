@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Régie</title><link rel="stylesheet" href="/tel.css"></head>
+<body><main><h1>Régie secrète</h1><p id="ou">Connexion…</p><p id="secret" class="carte" hidden></p>
+<form id="rep" class="saisie" hidden><p>La vraie réponse (toi seul la vois) :</p><input maxlength="40" placeholder="Ex. : Crème-oignon" autocomplete="off" enterkeyhint="done" aria-label="La vraie réponse"><button class="sec">ENREGISTRER LA RÉPONSE</button></form>
+<div id="jury"></div>
+<div class="deux" id="corriger" hidden><button class="sec" id="juste">✅ Trouvé</button><button class="sec" id="faux">❌ Raté</button></div>
+<button class="sec" id="stop" hidden>✋ Arrêter la partie maintenant</button>
+<div id="paquets" class="saisie" hidden><button class="gros" id="encore">🥔 MANCHE SUIVANTE</button><button class="gros" id="fini" style="background:#ff2f92;color:#fff;box-shadow:0 6px #8a0048">PASSER AU PROCHAIN JEU ▶</button></div>
+<button class="gros" id="suite" data-a="suivant">SUITE ▶</button><button class="sec" data-a="precedent">◀ Retour</button>
+<div class="deux"><button class="sec" data-t="mains">🙌 Mains</button><button class="sec" data-t="chaos">💥 Chaos total</button><button class="sec" data-t="popup">🪟 Popup</button><button class="sec" data-t="emojis">🧀 Pluie de trucs</button><button class="sec" data-t="trombone">🎺 Trombone</button><button class="sec" data-t="suspense">😱 Suspense</button></div>
+<div id="js"></div><button class="sec" id="finale">🏁 Sauter à la finale</button><button class="sec" id="raz">Remettre la partie à zéro</button></main>
+<script>
+'use strict';
+const pin = new URLSearchParams(location.search).get('pin') || '', $ = s => document.querySelector(s);
+const api = d => fetch('/api', { method: 'POST', body: JSON.stringify({ pin, ...d }) }).catch(() => {});
+document.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => api({ a: b.dataset.a }); });
+document.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => api({ a: 'effet', t: b.dataset.t }); });
+function deuxFois(b, f) {
+  const t = b.textContent; let m = 0;
+  const raz = () => { clearTimeout(m); m = 0; b.textContent = t; };
+  b.onclick = () => { if (m) { raz(); f(); } else { b.textContent = 'Sûr ?'; m = setTimeout(raz, 2500); } };
+}
+deuxFois($('#raz'), () => api({ a: 'raz' }));
+const NOM = { lobby: "Salle d'attente", intro: 'Intro', fiche: 'Candidat', question: 'Question', gout: 'Dégustation', mini: 'Mini-jeu', esquisse: 'Esquissé', mots: 'Mots secrets', vote: 'Vote', scores: 'Scores', final: 'Finale' };
+const ETAT = { annonce: 'présentation des candidates', attente: 'prêt à lancer', feuillette: 'on feuillette les carnets', ouvert: 'réponses ouvertes', verrou: 'verrouillé, SUITE pour révéler', revele: 'révélé' };
+const f = new EventSource('/flux?role=regie&pin=' + encodeURIComponent(pin));
+f.onerror = () => { $('#ou').textContent = f.readyState === 2 ? 'Accès refusé : reprends le lien affiché dans la fenêtre noire.' : 'Reconnexion…'; };
+let sig = '', sigJ = '', etapeRep = -1, enregistree = '';
+const champ = $('#rep input'), bRep = $('#rep button');
+const etatRep = () => { const ok = enregistree && champ.value.trim() === enregistree; bRep.textContent = ok ? '✔ RÉPONSE ENREGISTRÉE' : 'ENREGISTRER LA RÉPONSE'; bRep.style.background = ok ? '#0a7a3c' : ''; };
+champ.oninput = etatRep;
+$('#rep').onsubmit = e => { e.preventDefault(); champ.blur(); api({ a: 'reponse', txt: champ.value }); };
+$('#juste').onclick = () => api({ a: 'corriger', ok: true });
+$('#faux').onclick = () => api({ a: 'corriger', ok: false });
+$('#encore').onclick = () => api({ a: 'paquet' });
+$('#fini').onclick = () => api({ a: 'finirChips' });
+deuxFois($('#stop'), () => api({ a: 'arreter' }));
+deuxFois($('#finale'), () => api({ a: 'finale' }));
+function paquets(v) {
+  const g = v.p === 'gout', mj = v.p === 'mini', direct = mj && v.t.etat === 'ouvert';
+  if (v.t && v.t.etat === 'annonce') $('#suite').textContent = `FAIRE ENTRER LA CANDIDATE ${v.t.montre + 1}/${v.t.nbOpts} ▶`;
+  $('#stop').hidden = !direct; $('#encore').textContent = mj || v.p === 'esquisse' ? '🔁 REJOUER' : '🥔 MANCHE SUIVANTE';
+  const fe = v.t && v.t.feuille, page = fe && fe.pages[fe.page - 1], devine = !!page && !page.dessin;
+  $('#corriger').hidden = !devine; // les points ne tombent qu'a la fin : on peut changer d'avis
+  if (devine) { $('#juste').style.background = page.ok ? '#0a7a3c' : ''; $('#faux').style.background = page.ok ? '' : '#b3123a'; }
+  if (v.p === 'esquisse') $('#suite').textContent = v.t.etat === 'attente' ? (v.joueurs.filter(j => j.la).length < 2 ? 'IL FAUT AU MOINS 2 JOUEURS' : 'DISTRIBUER LES CARNETS ▶')
+    : v.t.etat === 'ouvert' ? 'FINIR CE TOUR SANS ATTENDRE ▶' : !fe ? 'SUITE ▶' : fe.page <= fe.nb ? 'PAGE SUIVANTE ▶' : fe.n < fe.sur ? 'CARNET SUIVANT ▶' : 'VOIR LES POINTS ▶';
+  if (mj && v.t.etat === 'attente') $('#suite').textContent = v.manche.type === 'sumo' ? 'LANCER LE COMBAT ▶' : 'LANCER LA COURSE ▶';
+  $('#rep').hidden = !g; $('#paquets').hidden = !v.choixPaquet; $('#suite').hidden = !!v.choixPaquet || direct;
+  if (!g) { etapeRep = -1; return; }
+  enregistree = v.reponse;
+  if (etapeRep !== v.etape) { etapeRep = v.etape; champ.value = v.reponse; }
+  etatRep();
+  if (v.t.etat === 'verrou' && !v.reponse) $('#suite').textContent = "ÉCRIS D'ABORD LA RÉPONSE ☝";
+}
+const creer = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt) e.textContent = txt; return e; };
+function boutons(x) {
+  const d = creer('div', 'trois');
+  for (const [k, t] of [['exact', '🎯 Exact'], ['partiel', '🔥 Presque'], ['non', '❌ Non']]) {
+    const b = creer('button', k + (x.v === k ? ' choisi' : ''), t);
+    b.onclick = () => { d.querySelectorAll('button').forEach(y => { y.disabled = true; }); api({ a: 'juger', id: x.id, n: x.n, v: k }); };
+    d.append(b);
+  }
+  return d;
+}
+function jury(v) {
+  const l = v.p === 'gout' && v.t.etat !== 'revele' ? v.aJuger : null, s = JSON.stringify([l, v.etape]);
+  const att = l ? l.filter(x => !x.v) : [];
+  $('#suite').textContent = !l ? 'SUITE ▶' : att.length ? `SUITE ▶ (attention : ${att.length} à juger)` : v.t.etat === 'ouvert' ? 'FERMER LES RÉPONSES ▶' : 'RÉVÉLER LA CHIPS ▶';
+  if (s === sigJ) return;
+  sigJ = s;
+  const z = $('#jury'), ouvert = !!(z.querySelector('details') || {}).open; z.replaceChildren();
+  if (!l) return;
+  const qui = x => { const j = v.joueurs.find(y => y.id === x.id); return j ? `${j.av} ${j.nom}` : '?'; };
+  if (!att.length) z.append(creer('p', '', 'Rien à juger pour le moment.'));
+  for (const x of att) { const d = creer('div', 'juge'), p = creer('p', '', `${qui(x)} · essai ${x.n + 1}/${v.t.max}`); p.append(creer('big', '', x.txt)); d.append(p, boutons(x)); z.append(d); }
+  const faits = l.filter(x => x.v).reverse();
+  if (faits.length) { const d = creer('details'); d.open = ouvert; d.append(creer('summary', '', `Corriger un verdict (${faits.length})`)); for (const x of faits) { const r = creer('div', 'ligne'); r.append(creer('span', '', `${qui(x)} : ${x.txt}`), boutons(x)); d.append(r); } z.append(d); }
+}
+function ligne(j) {
+  const d = document.createElement('div'), t = document.createElement('span'), x = document.createElement('button');
+  d.className = 'lig'; t.textContent = `${j.av} ${j.nom} : ${j.score}${j.la ? '' : ' (parti)'}`; d.append(t);
+  for (const n of [-50, 50]) { const b = document.createElement('button'); b.textContent = n > 0 ? '+50' : '−50'; b.onclick = () => api({ a: 'points', id: j.id, n }); d.append(b); }
+  x.textContent = 'Virer'; deuxFois(x, () => api({ a: 'virer', id: j.id })); d.append(x);
+  return d;
+}
+f.addEventListener('etat', e => {
+  const v = JSON.parse(e.data), n = v.joueurs.filter(j => j.repondu).length;
+  $('#ou').textContent = [NOM[v.p], v.manche && v.manche.titre, v.q && `${v.q.n}/${v.q.sur}`, v.t && (v.p === 'mini' && v.t.etat === 'ouvert' ? 'partie en cours' : ETAT[v.t.etat]), v.t && !v.t.libre && v.p !== 'mini' && v.t.etat !== 'annonce' && (v.p !== 'esquisse' || v.t.etat === 'ouvert') && `${n}/${v.joueurs.length} réponses`].filter(Boolean).join(' · ');
+  $('#secret').hidden = !v.secret; $('#secret').textContent = v.secret || '';
+  jury(v); paquets(v);
+  const s = JSON.stringify(v.joueurs.map(j => [j.id, j.nom, j.av, j.score, j.la])); if (s === sig) return;
+  sig = s; $('#js').replaceChildren(...v.joueurs.map(ligne));
+});
+</script></body></html>

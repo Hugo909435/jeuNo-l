@@ -1,0 +1,210 @@
+*{box-sizing:border-box;margin:0}
+:root{--nuit:#0f0258;--or:#ffc928;--creme:#fff4cf;--rose:#ff2f92;--vert:#25e07a}
+html,body{height:100%;overflow:hidden;background:#000}
+body{font-family:"Arial Black",Impact,sans-serif;color:var(--creme)}
+#mains{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+#scene{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--nuit)}
+canvas{position:absolute;inset:0;width:1920px;height:1080px}
+#chaos{pointer-events:none;z-index:20}
+#ui{position:absolute;inset:0 0 64px}
+[hidden]{display:none!important}
+
+/* titres facon WordArt */
+.wa{position:relative;display:inline-block;font-family:Impact,sans-serif;line-height:1.02;text-transform:uppercase;color:#7a3300;
+  text-shadow:0 2px #a65300,0 4px #a65300,0 6px #8a4200,0 8px #8a4200,0 10px #6d3200,0 12px #6d3200,0 22px 24px #0009}
+.wa::after{content:attr(data-t);position:absolute;inset:0;text-shadow:none;background:linear-gradient(#fffbe0 8%,#ffd93b 42%,#e08a00 52%,#ffe25a 60%,#fff6b0 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wa.rose{color:#560037;text-shadow:0 2px #a3005f,0 4px #a3005f,0 6px #85004e,0 8px #85004e,0 10px #5e0037,0 20px 22px #0009}
+.wa.rose::after{background:linear-gradient(#ffe3f3 8%,#ff7cc0 45%,#ff0f86 52%,#ff9fd2 92%);-webkit-background-clip:text;background-clip:text}
+
+/* salon d'attente */
+.lobby{position:absolute;inset:0}
+.lobby .wa{position:absolute;white-space:nowrap}
+.lobby .t1{left:80px;top:40px;font-size:118px;transform-origin:30% 50%;animation:tangue 5s ease-in-out infinite}
+.lobby .t2{left:70px;top:170px;font-size:250px;transform-origin:30% 50%;animation:respire 3.2s ease-in-out infinite}
+.lobby .ed{position:absolute;left:90px;top:465px;font:700 62px "Comic Sans MS",cursive;color:#fff;background:var(--rose);padding:6px 34px 12px;transform:rotate(-3deg);animation:penche 2.3s ease-in-out infinite alternate}
+.trophee{width:380px}
+.trophee svg{display:block;width:100%}
+.lobby .trophee{position:absolute;left:760px;top:490px;animation:trophee 6s linear infinite}
+.qr{position:absolute;right:80px;top:455px;width:370px;background:#fff;color:#14063f;padding:14px 16px 16px;text-align:center;box-shadow:14px 14px 0 var(--rose);animation:qr 7s ease-in-out infinite}
+.qr svg{width:100%;height:auto;display:block}
+.qr b{display:block;font-size:25px}.qr small{font:700 22px "Comic Sans MS",cursive}
+.attente{position:absolute;left:90px;top:640px;width:560px;font:700 42px/1.25 "Comic Sans MS",cursive;color:#fff;text-shadow:3px 3px 0 #14063f}
+
+/* bande des joueurs */
+#joueurs{position:absolute;left:40px;right:40px;bottom:80px;display:flex;justify-content:center;gap:20px;z-index:5}
+.jr{display:flex;align-items:center;gap:12px;background:#14063fe8;border:4px solid var(--or);border-radius:60px;padding:6px 26px 6px 12px;font-size:28px;white-space:nowrap;animation:saut 1.6s ease-in-out infinite alternate}
+.jr i{font-style:normal;font-size:50px;line-height:1.15}
+.jr:nth-child(2n){animation-delay:-.7s}.jr:nth-child(3n){animation-delay:-1.2s}
+.jr.ok{background:#077a3d;border-color:var(--vert)}.jr.off{opacity:.4}
+.jr em{font-style:normal;color:var(--or)}
+
+/* intro de manche */
+.intro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 100px 110px}
+.intro .num{font-size:100px;animation:chute .9s cubic-bezier(.2,1.7,.4,1) both}
+.intro .nom{font-size:170px;margin:26px 0 44px;animation:toupie 1.2s cubic-bezier(.2,1.3,.4,1) both}
+.intro p,.mots p{font:700 50px/1.3 "Comic Sans MS",cursive;color:#fff;background:#14063fe0;padding:16px 44px;transform:rotate(-1deg);max-width:1560px}
+
+/* questions */
+.qz{position:absolute;inset:0;padding:36px 90px 0}
+.entete{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:136px;font-size:28px;gap:24px}
+.entete span{background:#14063fdd;padding:10px 26px;justify-self:start}.entete span:last-child{justify-self:end}
+.chrono{width:136px;height:136px;border-radius:50%;display:grid;place-items:center;font-size:58px;background:conic-gradient(var(--or) calc(var(--p)*1%),#14063f 0);position:relative}
+.chrono::before{content:"";position:absolute;inset:14px;border-radius:50%;background:#14063f}.chrono b{position:relative}
+.chrono.vite{animation:panique .5s ease-in-out infinite alternate}
+.losange{position:relative;background:var(--or);clip-path:polygon(4% 0,96% 0,100% 50%,96% 100%,4% 100%,0 50%);padding:5px}
+.losange>div{background:linear-gradient(#2c14a0,#14063f 55%,#24107f);clip-path:inherit;display:flex;align-items:center}
+.enonce{margin-top:26px;animation:arrive .6s cubic-bezier(.2,1.5,.4,1) both}
+.enonce>div{justify-content:center;text-align:center;min-height:180px;padding:20px 110px;font-size:56px;line-height:1.15}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:26px 40px;margin-top:36px}
+.choix.nb{grid-template-columns:repeat(4,1fr);gap:22px 24px}
+.opt{animation:glisse .55s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--n)*.14s + .4s)}
+.opt>div{min-height:128px;padding:12px 66px;font-size:40px;line-height:1.1;gap:22px}
+.nb .opt>div{min-height:112px;padding:8px 34px;font-size:31px;gap:10px}
+.opt strong{color:var(--or);font-weight:inherit}.opt .vs{margin-left:auto;font-size:44px;white-space:nowrap}
+.nb .opt .vs{font-size:32px}
+.opt.bon{background:#fff;animation:gagne .5s ease-in-out 5 alternate}.opt.bon>div{background:linear-gradient(#24d873,#067a39)}.opt.bon strong{color:#fff}
+.opt.nul{opacity:.38}
+.verdict{position:absolute;left:90px;right:90px;bottom:34px;text-align:center;font:700 44px/1.25 "Comic Sans MS",cursive;color:#14063f}
+.verdict>span{display:inline-block;background:var(--or);padding:10px 36px;transform:rotate(-1.5deg);animation:arrive .6s cubic-bezier(.2,1.5,.4,1) both}
+.dernier{font-size:84px;animation:respire 1s ease-in-out infinite}
+
+/* playlist */
+.pl{display:grid;grid-template-columns:780px 1fr;gap:50px;margin-top:20px}
+.lecteur{background:#101418;border-radius:18px;padding:26px 30px;height:620px;overflow:hidden;box-shadow:14px 14px 0 var(--rose);animation:arrive .6s both}
+.lecteur h2{font-size:34px;color:#fff;margin-bottom:14px}
+.lecteur ol{list-style:none;padding:0;counter-reset:n}
+.lecteur li{counter-increment:n;font:700 32px/1.15 Arial,sans-serif;color:#fff;padding:9px 0;border-top:2px solid #ffffff1f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lecteur li::before{content:counter(n);color:var(--vert);margin-right:22px}
+.lecteur img{width:100%;height:100%;object-fit:contain}
+.pl .choix{margin-top:0;align-content:start;gap:20px 24px}
+.pl .opt>div{padding:8px 40px;font-size:34px;min-height:110px;gap:14px}
+
+/* undercover, scores, final */
+.mots{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;text-align:center;padding:0 90px 110px}
+.mots .wa{font-size:160px;animation:respire 2.4s ease-in-out infinite}
+.sc{position:absolute;inset:0;padding:46px 180px 0;text-align:center}
+.sc .wa{font-size:126px;margin-bottom:44px}
+.rang{display:grid;grid-template-columns:70px 90px 360px 1fr;align-items:center;gap:20px;text-align:left;font-size:42px;height:calc(720px/var(--nb));max-height:116px;animation:glisse .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc((var(--nb) - var(--n))*.45s)}
+.rang i{font-style:normal;font-size:64px;line-height:1}
+.barre{height:74%;width:calc(150px + (100% - 150px)*var(--w));background:linear-gradient(#fff3a6,#ffc928 45%,#e08a00);color:#14063f;display:flex;align-items:center;justify-content:flex-end;padding-right:20px}
+.fin{position:absolute;inset:0;text-align:center;padding:34px 80px 0}
+.fin>.wa{font-size:124px}
+.podium{position:absolute;left:260px;right:260px;bottom:0;display:flex;align-items:flex-end;justify-content:center;gap:16px}
+.marche{width:400px;background:linear-gradient(#ffe25a,#e08a00);color:#14063f;font-size:42px;padding-top:14px;position:relative;animation:monte 1s cubic-bezier(.2,1.3,.4,1) both}
+.marche i{position:absolute;left:0;right:0;bottom:100%;font-style:normal;font-size:130px;line-height:1.15;animation:saut .8s ease-in-out infinite alternate}
+.marche small{display:block;font-size:30px}
+.marche .trophee{width:190px;margin:14px auto 0;animation:trophee 4s linear infinite}
+
+#bandeau{position:absolute;left:0;right:0;bottom:0;height:64px;background:#d4001a;color:#fff;display:flex;align-items:center;z-index:8;font:700 32px "Comic Sans MS",cursive}
+#bandeau b{font:34px Impact,sans-serif;background:#fff;color:#d4001a;height:100%;display:grid;place-items:center;padding:0 26px;z-index:1}
+#bandeau div{overflow:hidden;flex:1;white-space:nowrap}
+#bandeau.t1{background:#0b4fd8;animation:bandeau1 .9s cubic-bezier(.2,1.6,.4,1)}#bandeau.t1 b{color:#0b4fd8}
+#bandeau.t2{background:#ffc928;color:#14063f;animation:bandeau2 .9s cubic-bezier(.2,1.6,.4,1)}#bandeau.t2 b{background:#14063f;color:#ffc928}
+#defile{display:inline-block;animation:defile 70s linear infinite}
+
+.popup{position:absolute;width:520px;background:#ece9d8;border:4px solid #0b4fd8;border-radius:10px 10px 0 0;color:#111;font:26px Tahoma,sans-serif;box-shadow:10px 10px 0 #0007;animation:pop .35s cubic-bezier(.2,1.8,.4,1) both}
+.popup h4{background:linear-gradient(#3f8cf3,#0b4fd8);color:#fff;font-size:24px;padding:7px 12px;display:flex;justify-content:space-between}
+.popup p{padding:26px 22px 18px}.popup u{display:block;width:150px;margin:0 auto 20px;text-align:center;text-decoration:none;background:#fff;border:2px solid #0b4fd8;padding:6px}
+#popups{position:absolute;inset:0;pointer-events:none;z-index:30}
+#coupure{position:absolute;z-index:40;left:0;right:0;top:0;background:#d4001a;text-align:center;font-size:40px;padding:14px}
+#allumer{position:absolute;inset:0;width:100%;z-index:50;background:#000;border:0;color:var(--or);cursor:pointer;font:150px Impact,sans-serif}
+#allumer span{display:block;animation:respire 2s ease-in-out infinite}
+#allumer small{display:block;font:700 30px "Comic Sans MS",cursive;margin-top:60px;color:#c9bfff}
+
+@keyframes tangue{0%,100%{transform:rotate(-2deg) skewX(-6deg)}50%{transform:rotate(1.5deg) skewX(7deg)}}
+@keyframes respire{0%,100%{transform:scale(1)}50%{transform:scale(1.045) rotate(.8deg)}}
+@keyframes penche{to{transform:rotate(4deg) translateX(40px)}}
+@keyframes trophee{0%{transform:perspective(900px) rotateY(0)}100%{transform:perspective(900px) rotateY(360deg)}}
+@keyframes qr{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(-1.5deg)}}
+@keyframes saut{to{transform:translateY(-14px) rotate(2deg)}}
+@keyframes chute{from{transform:translateY(-700px) rotate(-40deg)}}
+@keyframes toupie{from{transform:scale(0) rotate(900deg)}}
+@keyframes arrive{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+@keyframes glisse{from{transform:translateX(-1900px) skewX(40deg)}}
+@keyframes gagne{to{transform:scale(1.06) rotate(1deg)}}
+@keyframes panique{to{transform:scale(1.16) rotate(7deg)}}
+@keyframes monte{from{transform:translateY(900px)}}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes bandeau1{from{transform:translateY(100%)}}@keyframes bandeau2{from{transform:translateY(100%)}}
+@keyframes defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* entree des candidats */
+.fiche{position:absolute;inset:0;display:grid;grid-template-columns:600px 1fr;gap:60px;align-items:center;padding:30px 90px 110px}
+.tete{font-size:400px;line-height:1.25;text-align:center;animation:toupie 1s cubic-bezier(.2,1.3,.4,1) both,respire 2s 1s ease-in-out infinite;filter:drop-shadow(0 0 0 #000) drop-shadow(16px 16px 0 #ff2f92)}
+.tete img{width:100%;max-height:720px;object-fit:contain;display:block}
+.bio .vrai{font:700 44px "Comic Sans MS",cursive;color:#fff;background:var(--rose);display:inline-block;padding:4px 26px 8px;transform:rotate(-2deg)}
+.bio .alias{display:block;font-size:128px;margin:18px 0 26px;animation:glisse .7s .3s cubic-bezier(.2,1.3,.4,1) both}
+.bio p{font:700 40px/1.3 "Comic Sans MS",cursive;color:#fff;background:#14063fe0;padding:18px 28px;margin-bottom:30px}
+.stat{display:grid;grid-template-columns:430px 1fr 90px;gap:20px;align-items:center;font-size:30px;margin-top:14px;text-shadow:3px 3px 0 #14063f}
+.jauge{height:38px;background:#14063f;border:4px solid var(--or)}
+.jauge b{display:block;height:100%;width:var(--w);background:linear-gradient(#fff3a6,#ffc928 45%,#e08a00);animation:jauge .9s calc(.9s + var(--n)*.5s) ease-out both}
+#flash{position:absolute;inset:0;z-index:19;pointer-events:none;opacity:0}
+#flash.on{animation:flash .9s steps(1) both}
+@keyframes jauge{from{width:0}}
+@keyframes flash{0%{opacity:.75;background:#fff}14%{opacity:0}28%{opacity:.6;background:#ff2f92}42%{opacity:0}56%{opacity:.6;background:#ffc928}70%{opacity:0}84%{opacity:.5;background:#23e5e0}100%{opacity:0}}
+#joueurs{gap:12px;left:20px;right:20px}
+.jr{font-size:24px;padding:5px 20px 5px 10px;gap:8px}
+.jr i{font-size:44px}
+
+/* surnoms longs */
+.jr{font-size:20px;line-height:1.15}
+.jr em{display:block;font-size:24px}
+.rang{grid-template-columns:70px 90px 530px 1fr;font-size:38px}
+.marche{font-size:32px;line-height:1.15}
+.marche small{margin-top:6px}
+.pl{grid-template-columns:740px minmax(0,1fr)}.pl .choix{grid-template-columns:repeat(2,minmax(0,1fr))}.pl .opt>div{font-size:30px;padding:8px 30px}
+.opt small{display:block;font:700 .72em/1.2 "Comic Sans MS",cursive;color:#ffc4e0}.opt.bon small{color:#fff}
+.pl .choix.seul{grid-template-columns:1fr}.pl .seul .opt>div{font-size:42px;min-height:136px;padding:8px 60px}
+.verdict.long{font-size:35px;bottom:18px}.verdict.long>span{transform:rotate(-.5deg)}
+
+/* chips : reponses libres jugees par le presentateur */
+.entete .compte{justify-self:center;font-size:52px;background:none}
+.gouteurs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:34px}
+.gouteur{background:#14063fea;border:5px solid var(--or);padding:16px 20px;min-height:200px;animation:arrive .5s cubic-bezier(.2,1.5,.4,1) both}
+.gouteur.mi{border-color:#ff8a1f}.gouteur.ok{border-color:var(--vert);background:#075c30ee}
+.qui{display:flex;align-items:center;gap:14px;font-size:29px;line-height:1.1}
+.qui i{font-style:normal;font-size:60px;line-height:1.15}.qui em{font-style:normal;margin-left:auto;color:var(--or);font-size:38px}
+.essais{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:46px;line-height:1.2;margin-top:16px}
+.mots-dits{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font:700 25px/1.2 "Comic Sans MS",cursive}
+.mots-dits span{padding:3px 12px 5px;color:#fff;overflow-wrap:anywhere}
+.mots-dits .non{background:#5a5470;text-decoration:line-through}.mots-dits .partiel{background:#c45a00}.mots-dits .exact{background:var(--vert);color:#00210f}
+.reponse-chips{text-align:center;height:206px;display:grid;place-items:center}.reponse-chips .wa{font-size:130px;animation:toupie 1s cubic-bezier(.2,1.3,.4,1) both}
+.fige *,.fige{animation:none!important}
+#admin{position:absolute;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;font-size:44px;color:var(--or)}
+#admin img{width:640px;height:640px;background:#fff}#admin span{font:700 34px "Comic Sans MS",cursive;color:#fff}
+#allumer u{color:var(--rose);text-decoration:none;line-height:2}
+
+/* mini-jeux */
+canvas.terrain{position:absolute;left:0;top:0;width:1920px;height:1016px}
+.rang.mini{grid-template-columns:70px 90px 560px 1fr 190px}.rang.mini .det{color:#c9bfff}.rang.mini b{color:var(--or);font-size:52px;text-align:right}
+
+.lecteur.pistes{padding:13px 22px;display:grid;grid-template-rows:repeat(9,1fr)}
+.piste{display:grid;grid-template-columns:60px 1fr;grid-template-rows:auto auto;column-gap:18px;align-content:center;font-family:Arial,sans-serif;min-width:0}
+.piste img{grid-row:1/3;width:58px;height:58px;border-radius:5px;object-fit:cover;align-self:center}
+.piste b,.piste span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.piste b{font-size:31px;line-height:1.1;color:#fff;align-self:end}.piste span{font-size:22px;line-height:1.15;color:#b9b9b9;font-weight:400}
+
+
+/* esquisse */
+.consigne{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:50px;height:640px;text-align:center}
+.consigne .wa{font-size:190px;max-width:1700px;animation:respire 2.4s ease-in-out infinite}
+.consigne p,.legende p{font:700 46px/1.3 "Comic Sans MS",cursive;color:#fff;background:#14063fe0;padding:14px 36px;transform:rotate(-1deg)}
+canvas.feuille{position:static;display:block}
+.double{display:grid;grid-template-columns:780px minmax(0,1fr);gap:70px;margin-top:12px;align-items:center}
+.double .feuille{width:780px;height:780px;border:10px solid var(--or);box-shadow:14px 14px 0 var(--rose)}
+.legende{display:flex;flex-direction:column;align-items:center;gap:44px;text-align:center}
+.legende .wa{font-size:104px;max-width:100%;overflow-wrap:anywhere;animation:arrive .6s .25s cubic-bezier(.2,1.5,.4,1) both}
+.tampon{font:110px Impact,sans-serif;padding:4px 40px;border:12px solid;transform:rotate(-8deg);background:#14063fe0;color:#ff6b7d}.tampon.ok{color:var(--vert)}
+.trajet{font:700 44px/1.2 "Comic Sans MS",cursive;text-align:center;color:#14063f;background:var(--or);width:fit-content;max-width:100%;margin:6px auto 18px;padding:6px 36px 10px}
+.planche{display:grid;grid-template-columns:repeat(var(--nb),330px);justify-content:center;gap:16px 40px}
+.vignette{background:#14063fe8;border:5px solid var(--or);padding:8px;text-align:center}
+.vignette.ok{border-color:var(--vert)}.vignette.rate{border-color:#ff4d63}
+.vignette .feuille{width:270px;height:270px;margin:0 auto}
+.vignette .dit{height:270px;display:grid;place-items:center;font:700 38px/1.2 "Comic Sans MS",cursive;color:#fff;overflow-wrap:anywhere}
+.vignette small{display:block;font-size:21px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* revelation du recap : texte a la place des propositions, bonne reponse en balade */
+.pl{position:relative}.pl .opt.bon{z-index:2}
+.recap{position:absolute;right:0;top:0;width:calc(100% - 780px);height:620px;z-index:3;display:grid;place-items:center;padding:34px 44px;text-align:center;background:var(--or);color:#14063f;font:700 50px/1.28 "Comic Sans MS",cursive;box-shadow:14px 14px 0 var(--rose);animation:recap .7s 3.7s cubic-bezier(.2,1.3,.4,1) both}
+.recap.long{font-size:40px}
+@keyframes recap{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}

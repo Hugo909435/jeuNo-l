@@ -1,0 +1,607 @@
+{
+  "_aide": "Tout le contenu du jeu est ici. 'bonne' = numero de la bonne reponse (1 a 4). 'proprio' = prenom exact du joueur. 'bandeaux' = un bandeau par tiers de partie (debut, milieu, fin). Relance le jeu apres modification.",
+  "titre": "QUI VEUT GAGNER DES MAMELONS D'OR",
+  "edition": "ÉDITION 2026.9",
+  "manches": [
+    {
+      "type": "presentation",
+      "titre": "L'ENTRÉE DES CANDIDATS",
+      "intro": "Six légendes. Un seul mamelon. Zéro dignité."
+    },
+    {
+      "type": "quiz",
+      "titre": "CULTURE GÉNÉRALE (VRAIMENT GÉNÉRALE)",
+      "intro": "Des questions. Des réponses. Aucun rapport garanti.",
+      "duree": 25,
+      "gain": 100,
+      "questions": [
+        {
+          "q": "Quelle forme ont les crottes du wombat ?",
+          "choix": [
+            "Des cubes",
+            "Des sphères parfaites",
+            "Des étoiles de Noël",
+            "Un logo BMW"
+          ],
+          "bonne": 1,
+          "fun": "Des cubes. La nature joue à Minecraft."
+        },
+        {
+          "q": "De quelle couleur est la boîte noire d'un avion ?",
+          "choix": [
+            "Noire, c'est dans le nom",
+            "Orange",
+            "Transparente",
+            "Elle préfère ne pas en parler"
+          ],
+          "bonne": 2,
+          "fun": "Orange. On vous ment depuis toujours."
+        },
+        {
+          "q": "Combien de cœurs possède une pieuvre ?",
+          "choix": [
+            "Un seul, brisé",
+            "Deux",
+            "Trois",
+            "Huit, un par bras"
+          ],
+          "bonne": 3,
+          "fun": "Trois. Et elle ne t'aime avec aucun."
+        },
+        {
+          "q": "La bonne réponse à cette question est :",
+          "choix": [
+            "La réponse B",
+            "La réponse C",
+            "La réponse D",
+            "La réponse D"
+          ],
+          "bonne": 4,
+          "fun": "La D dit que c'est la D. La C aussi. Mais la C, c'est pas la D."
+        },
+        {
+          "q": "Quel est l'animal national de l'Écosse ?",
+          "choix": [
+            "Le mouton",
+            "Le monstre du Loch Ness",
+            "La licorne",
+            "Un monsieur en kilt"
+          ],
+          "bonne": 3,
+          "fun": "La licorne. Officiellement. Des adultes ont signé."
+        },
+        {
+          "q": "En 1932, l'armée australienne a perdu face à…",
+          "choix": [
+            "La Nouvelle-Zélande",
+            "Des émeus",
+            "Des kangourous boxeurs",
+            "Un barbecue"
+          ],
+          "bonne": 2,
+          "fun": "Des émeus. Avec des mitrailleuses. Ils ont perdu quand même."
+        }
+      ]
+    },
+    {
+      "type": "playlist",
+      "titre": "À QUI EST CE RÉCAP SPOTIFY ?",
+      "intro": "Une intimité musicale va être exposée. Quelqu'un, quelque part, va le regretter.",
+      "duree": 60,
+      "gain": 150,
+      "questions": [
+        {
+          "nom": "RÉCAP SPOTIFY N°1",
+          "titres": [
+            {
+              "t": "Coeur maladroit",
+              "a": "Marine",
+              "img": "recap1-1.jpg"
+            },
+            {
+              "t": "Paradise (with Bipolar Sunshine)",
+              "a": "DJ Snake, Bipolar Sunshine",
+              "img": "recap1-2.jpg"
+            },
+            {
+              "t": "Où aller",
+              "a": "GIMS",
+              "img": "recap1-3.jpg"
+            },
+            {
+              "t": "melodrama",
+              "a": "disiz, Theodora",
+              "img": "recap1-4.jpg"
+            },
+            {
+              "t": "Ordinary",
+              "a": "Alex Warren",
+              "img": "recap1-5.jpg"
+            },
+            {
+              "t": "La lune",
+              "a": "Christophe Maé",
+              "img": "recap1-6.jpg"
+            },
+            {
+              "t": "NANANI NANANA",
+              "a": "Gazo",
+              "img": "recap1-7.jpg"
+            },
+            {
+              "t": "Soirée mondaine",
+              "a": "Oria",
+              "img": "recap1-8.jpg"
+            },
+            {
+              "t": "NINAO",
+              "a": "GIMS",
+              "img": "recap1-9.jpg"
+            }
+          ],
+          "image": "",
+          "choix": [
+            {
+              "label": "Ines Maillavin",
+              "sous": "(ex de Jerem)"
+            },
+            {
+              "label": "Lola Triballo",
+              "sous": "(ex de Max)"
+            },
+            {
+              "label": "Mathilde Nauleau",
+              "sous": "(sœur de Joseph)"
+            },
+            {
+              "label": "Salomé Francheteau",
+              "sous": "(sœur de Timot)"
+            }
+          ],
+          "bonne": 4,
+          "fun": "Salomé Francheteau, belle jeune femme dans la fleur de l'âge, extrêmement bien conservée. Sortez les mains de vos slips, les enfants : son cœur n'est plus à prendre. En revanche, Ines est toujours disponible."
+        },
+        {
+          "nom": "EXEMPLE : PLAYLIST N°2",
+          "titres": [
+            "Titre à remplacer",
+            "Encore un titre",
+            "Un titre gênant",
+            "Le même en remix",
+            "Une berceuse"
+          ],
+          "image": "",
+          "proprio": "A_REMPLIR"
+        }
+      ]
+    },
+    {
+      "type": "sprint",
+      "titre": "SPRINT SUR LE SABLE",
+      "intro": "350 mètres. Une minute de souffrance. Timot la Vitesse joue à domicile.",
+      "regles": "Tape sur ton écran le plus vite possible, sans t'arrêter. C'est long. Très long."
+    },
+    {
+      "type": "chips",
+      "titre": "LA CHIPS MYSTÈRE",
+      "intro": "Goûte. Écris ce que c'est. Tu as 6 essais. Le présentateur juge. Le présentateur a toujours raison.",
+      "gain": 200,
+      "phrases": [
+        "Qu'est-ce que tu viens d'avaler ?",
+        "Et ça, c'est quoi ?",
+        "Ta langue te dit quoi ?",
+        "Mâche. Réfléchis. Panique.",
+        "C'est une chips. Mais laquelle ?",
+        "Ton palais est-il encore en vie ?"
+      ]
+    },
+    {
+      "type": "sumo",
+      "titre": "SUMO DU SALON",
+      "intro": "3 vies. Un seul bouton. Aucune noblesse.",
+      "regles": "Lâche : tu tournes. Maintiens : tu fonces. Fonce longtemps : tu prends feu. Le dernier dans le cercle gagne."
+    },
+    {
+      "type": "esquisse",
+      "titre": "ESQUISSÉ ?",
+      "intro": "Le téléphone arabe, mais avec des dessins. Vos dessins. Pardon d'avance.",
+      "regles": "Dessine ton mot, passe ton carnet, devine le dessin du voisin, et on recommence. À la fin, on ouvre tout devant tout le monde.",
+      "dureeDessin": 70,
+      "dureeMot": 35,
+      "gain": 50,
+      "mots": [
+        "Raclette",
+        "Barbecue",
+        "Coup de soleil",
+        "Gueule de bois",
+        "Karaoké",
+        "Machine à laver",
+        "Toilettes publiques",
+        "Embouteillage",
+        "Plombier",
+        "Dentiste",
+        "Vampire",
+        "Sirène",
+        "Camping",
+        "Chasse au trésor",
+        "Coupe du monde",
+        "Coiffeur",
+        "Moustique",
+        "Château de sable",
+        "Igloo",
+        "Pirate",
+        "Extraterrestre",
+        "Épouvantail",
+        "Astronaute",
+        "Feu d'artifice",
+        "Kebab",
+        "Fondue",
+        "Radar automatique",
+        "Contrôle technique",
+        "Belle-mère",
+        "Photo de classe",
+        "Mariage",
+        "Déménagement",
+        "Permis de conduire",
+        "Aspirateur",
+        "Tondeuse à gazon",
+        "Ronfler",
+        "Chatouilles",
+        "Somnambule",
+        "Jongleur",
+        "Magicien",
+        "Dompteur de lions",
+        "Montagnes russes",
+        "Maison hantée",
+        "Île déserte",
+        "Télésiège",
+        "Piscine gonflable",
+        "Pêche à la ligne",
+        "Poulet rôti",
+        "Sumo",
+        "Chaussette perdue",
+        "Dinde aux marrons",
+        "Pull de Noël",
+        "Réveil matin",
+        "Voyante",
+        "Momie",
+        "Chauve-souris",
+        "Tire-bouchon",
+        "Boule à facettes",
+        "Yoga",
+        "Grand-mère à moto",
+        "Pigeon"
+      ]
+    },
+    {
+      "type": "undercover",
+      "titre": "UNDERCOVER",
+      "intro": "Tout le monde a le même mot. Sauf une personne. Elle ne le sait pas.",
+      "duree": 60,
+      "gain": 200,
+      "questions": [
+        {
+          "civils": "Raclette",
+          "undercover": "Fondue"
+        },
+        {
+          "civils": "Rappeur",
+          "undercover": "Footballeur",
+          "sansMot": true
+        },
+        {
+          "civils": "Père Noël",
+          "undercover": "Dieu",
+          "sansMot": true
+        },
+        {
+          "civils": "Clash of Clans",
+          "undercover": "Monopoly"
+        }
+      ]
+    }
+  ],
+  "bandeaux": [
+    {
+      "titre": "FLASH INFO",
+      "textes": [
+        "URGENT : un mamelon d'or aperçu dans le Cantal",
+        "Le jury rappelle que le jury n'existe pas",
+        "Météo : 40 % de risque de raclette",
+        "Le Père Noël dément toute implication",
+        "Ce bandeau a coûté 14 millions d'euros",
+        "Bourse : le mamelon d'or gagne 3 points, en perd 4, s'excuse",
+        "Si vous lisez ceci, vous ne regardez pas la question",
+        "Un homme agite les mains depuis 2 h, la science est impuissante",
+        "SPORT : Timot la Vitesse battu par un enfant sur carrelage",
+        "SANTÉ : LéLé le Diable élu soignant du mois par les pompes funèbres",
+        "MUSIQUE : l'album de Djéstar repoussé, il a encore mal à la gorge",
+        "FAITS DIVERS : Aziz le Brigand s'évade avec 4 kg de semoule",
+        "TRAFIC : Joseph annonce qu'il part. Il n'est pas parti.",
+        "ÉCONOMIE : Max investit tout dans une tour d'archers"
+      ]
+    },
+    {
+      "titre": "ÉDITION SPÉCIALE",
+      "textes": [
+        "Le premier bandeau a démissionné. Celui-ci est en période d'essai.",
+        "ATHLÉTISME : Timot la Vitesse demande que le 100 m se coure désormais à Dunkerque, marée basse",
+        "HÔPITAL : un patient de LéLé le Diable guérit tout seul, par peur",
+        "MERCATO : le pied gauche de Djéstar signe un contrat, le droit n'a pas été convoqué",
+        "IMMOBILIER : le village de Max est mieux rangé que sa chambre",
+        "DUNKERQUE : la plage porte plainte contre Aziz le Brigand",
+        "TRANSPORTS : Joseph a répondu « j'arrive », depuis sa douche",
+        "Timot la Vitesse a fui si vite qu'il a oublié ses lacunes. Elles l'ont rattrapé sur le carrelage.",
+        "LéLé le Diable a souri en 2019. L'enquête est toujours en cours.",
+        "Djéstar annonce un featuring avec une pastille pour la gorge",
+        "Mi-parcours : la dignité des candidats n'a toujours pas été retrouvée",
+        "Conseiller d'orientation : « Maxime a répondu : barbare niveau 9 »",
+        "Aziz le Brigand a un alibi : il mangeait du couscous. C'était justement le couscous volé.",
+        "ARMÉE : Timot la Vitesse bientôt sous les drapeaux. L'ennemi s'entraîne déjà à courir."
+      ]
+    },
+    {
+      "titre": "DERNIÈRE MINUTE",
+      "textes": [
+        "ALERTE : Timot demande à l'armée si on peut faire la guerre uniquement à la plage",
+        "LéLé le Diable propose de soigner les perdants. Les perdants vont très bien.",
+        "Djéstar tente une note aiguë : trois chiens et un arbitre ont répondu",
+        "CŒUR : Lola a quitté le village de Max. Même ses remparts niveau max n'ont rien pu faire.",
+        "ENQUÊTE : il manque un saladier de semoule. Aziz le Brigand regarde le plafond.",
+        "INSOLITE : Joseph est « à deux minutes » depuis 1 h 40",
+        "Les scores sont truqués, mais très mal",
+        "ARMÉE : l'ennemi a vu arriver Timot et a demandé si c'était une blague",
+        "L'enfer écrit à LéLé le Diable : « Reviens, mais plus calmement »",
+        "Le pied droit de Djéstar sort de son silence : « Je sers à monter dans le bus »",
+        "Le mamelon d'or a choisi son camp. Il n'a prévenu personne.",
+        "Maxime assure avoir oublié Lola. Son clan confirme qu'il en parle à chaque guerre.",
+        "POLICE : Aziz le Brigand reste introuvable. Les agents cherchaient à hauteur d'adulte.",
+        "La SNCF porte plainte contre Joseph pour concurrence déloyale",
+        "Ce bandeau est le dernier. Après lui, il faudra parler entre vous."
+      ]
+    }
+  ],
+  "popups": [
+    [
+      "Erreur 404",
+      "Mamelon introuvable. Réessayer ?"
+    ],
+    [
+      "Mise à jour",
+      "Votre canapé doit redémarrer pour installer Noël."
+    ],
+    [
+      "Félicitations !!!",
+      "Vous êtes le 1 000 000e mamelon !"
+    ],
+    [
+      "Antivirus",
+      "Ambiance détectée. Mise en quarantaine."
+    ],
+    [
+      "Imprimante",
+      "PC LOAD RACLETTE"
+    ],
+    [
+      "Avertissement",
+      "Cette fenêtre n'a aucune raison d'être."
+    ],
+    [
+      "Joseph",
+      "est en ligne. (Mais toujours pas là.)"
+    ],
+    [
+      "Clash of Clans",
+      "Le village de Maxime est attaqué !"
+    ],
+    [
+      "Hôpital",
+      "LéLé vous a attribué un lit. Fuyez."
+    ]
+  ],
+  "joueurs": [
+    {
+      "nom": "Timothée",
+      "alias": "Timot la Vitesse",
+      "av": "🏃",
+      "photo": "",
+      "texte": "Soldat téméraire. Beaucoup de lacunes. Heureusement, il court extrêmement vite sur le sable.",
+      "stats": [
+        [
+          "Vitesse (sable)",
+          100
+        ],
+        [
+          "Vitesse (carrelage)",
+          12
+        ],
+        [
+          "Lacunes",
+          97
+        ]
+      ]
+    },
+    {
+      "nom": "Léo",
+      "alias": "LéLé le Diable",
+      "av": "😈",
+      "photo": "",
+      "texte": "Le diable incarné. Si vous vous blessez, évitez l'hôpital où il est affecté. On ne connaît personne de plus méchant.",
+      "stats": [
+        [
+          "Méchanceté",
+          100
+        ],
+        [
+          "Compassion",
+          0
+        ],
+        [
+          "Patients satisfaits",
+          1
+        ]
+      ]
+    },
+    {
+      "nom": "Jérémie",
+      "alias": "Djéstar",
+      "av": "⚽",
+      "photo": "",
+      "texte": "Footballeur semi-professionnel, pied gauche en or. À deux doigts de finir rappeur. Sa voix s'est cassée avant le contrat.",
+      "stats": [
+        [
+          "Pied gauche",
+          100
+        ],
+        [
+          "Pied droit",
+          4
+        ],
+        [
+          "Cordes vocales",
+          7
+        ]
+      ]
+    },
+    {
+      "nom": "Maxime",
+      "alias": "Le Joyeux Lutin",
+      "av": "🧝",
+      "photo": "",
+      "texte": "Ne sait pas quoi faire de sa vie, à part jouer à Clash of Clans toute la journée. Son village va très bien, merci.",
+      "stats": [
+        [
+          "Hôtel de ville",
+          100
+        ],
+        [
+          "Projet de vie",
+          2
+        ],
+        [
+          "Joie de lutin",
+          88
+        ]
+      ]
+    },
+    {
+      "nom": "Titouan",
+      "alias": "Aziz le Brigand",
+      "av": "🥷",
+      "photo": "",
+      "texte": "Retrouvé un matin sur une plage de Dunkerque, sans explication. Recherché dans onze départements pour vol de couscous.",
+      "stats": [
+        [
+          "Brigandage",
+          94
+        ],
+        [
+          "Amour du couscous",
+          100
+        ],
+        [
+          "Alibi",
+          3
+        ]
+      ]
+    },
+    {
+      "nom": "Joseph",
+      "alias": "Leuji",
+      "av": "🐌",
+      "photo": "",
+      "texte": "Aventurier téméraire. Toujours en retard, même à ses propres anniversaires. S'il est déjà arrivé ce soir, c'est historique.",
+      "stats": [
+        [
+          "Témérité",
+          91
+        ],
+        [
+          "Ponctualité",
+          0
+        ],
+        [
+          "« J'arrive » crédibles",
+          0
+        ]
+      ]
+    }
+  ],
+  "manches_retirees": [
+    {
+      "type": "quiz",
+      "titre": "LES DOSSIERS",
+      "intro": "Maintenant, les questions portent sur vous. Désolé. Non.",
+      "duree": 25,
+      "gain": 150,
+      "questions": [
+        {
+          "q": "Il est 14 h. Que fait Joseph ?",
+          "choix": [
+            "Il explore la jungle",
+            "Il dort",
+            "Il est déjà en route",
+            "Il répond « j'arrive »"
+          ],
+          "bonne": 2,
+          "fun": "Il dort. « J'arrive », c'est à partir de 19 h."
+        },
+        {
+          "q": "Pourquoi Djéstar n'a-t-il pas percé dans le rap ?",
+          "choix": [
+            "Voix cassée",
+            "Trop de talent",
+            "Il rappait du pied gauche",
+            "Un clash avec un lutin"
+          ],
+          "bonne": 1,
+          "fun": "Voix cassée. L'album existe, mais il est chuchoté."
+        },
+        {
+          "q": "Tu te casses la jambe. Premier réflexe ?",
+          "choix": [
+            "Appeler le 15",
+            "Mettre de la glace",
+            "Vérifier que Léo n'est pas de garde",
+            "Remercier Léo, c'est lui"
+          ],
+          "bonne": 3,
+          "fun": "Toujours vérifier le planning de LéLé. Toujours."
+        },
+        {
+          "q": "Sur quelle surface Timot la Vitesse devient-il intouchable ?",
+          "choix": [
+            "Le bitume",
+            "Le sable",
+            "La moquette",
+            "Le verglas"
+          ],
+          "bonne": 2,
+          "fun": "Le sable. Sur moquette, c'est un homme ordinaire."
+        },
+        {
+          "q": "Quel est le grand projet de vie de Maxime ?",
+          "choix": [
+            "Un CDI",
+            "Fonder une famille",
+            "Voyager",
+            "Améliorer son hôtel de ville"
+          ],
+          "bonne": 4,
+          "fun": "Amélioration terminée dans 14 jours et 6 heures."
+        },
+        {
+          "q": "Que vole en priorité Aziz le Brigand ?",
+          "choix": [
+            "Les bijoux",
+            "Les cœurs",
+            "Le couscous",
+            "La vedette"
+          ],
+          "bonne": 3,
+          "fun": "Le couscous. La semoule a été retrouvée, pas les merguez."
+        }
+      ]
+    }
+  ]
+}
