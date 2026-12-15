@@ -1,5 +1,5 @@
 {
-  "_aide": "Tout le contenu du jeu est ici. 'bonne' = numero de la bonne reponse (1 a 4). 'proprio' = prenom exact du joueur. 'bandeaux' = un bandeau par tiers de partie (debut, milieu, fin). Relance le jeu apres modification.",
+  "_aide": "Tout le contenu du jeu est ici. 'bonne' = numero de la bonne reponse (1 a 4). 'proprio' = prenom exact du joueur. 'bandeaux' = un bandeau par tiers de partie (debut, milieu, fin). 'vitesse': true = manche eclair, les points fondent avec le temps (avec 'duree' courte). Relance le jeu apres modification. Ou est le Lele : 'image' = fichier dans public/media, 'x' et 'y' = position de sa tete en pixels de l'image (Paint les affiche en bas a gauche quand on survole), 'r' = rayon accepte autour, en pixels. 'chrono' = secondes laissees aux autres une fois que le premier l'a trouve (pas de limite avant).",
   "titre": "QUI VEUT GAGNER DES MAMELONS D'OR",
   "edition": "ÉDITION 2026.9",
   "manches": [
@@ -10,76 +10,119 @@
     },
     {
       "type": "quiz",
-      "titre": "CULTURE GÉNÉRALE (VRAIMENT GÉNÉRALE)",
-      "intro": "Des questions. Des réponses. Aucun rapport garanti.",
-      "duree": 25,
-      "gain": 100,
+      "titre": "VRAI OU FAUX ÉCLAIR",
+      "intro": "Vrai ou faux. Le plus rapide rafle tout. Celui qui réfléchit a déjà perdu.",
+      "vitesse": true,
+      "duree": 10,
+      "gain": 25,
       "questions": [
         {
-          "q": "Quelle forme ont les crottes du wombat ?",
+          "q": "Tous les mois de l'année comptent au moins 28 jours.",
           "choix": [
-            "Des cubes",
-            "Des sphères parfaites",
-            "Des étoiles de Noël",
-            "Un logo BMW"
+            "Vrai",
+            "Faux"
           ],
           "bonne": 1,
-          "fun": "Des cubes. La nature joue à Minecraft."
+          "fun": "Vrai. Même février. Surtout février."
         },
         {
-          "q": "De quelle couleur est la boîte noire d'un avion ?",
+          "q": "Si tu dépasses le deuxième dans une course, tu deviens premier.",
           "choix": [
-            "Noire, c'est dans le nom",
-            "Orange",
-            "Transparente",
-            "Elle préfère ne pas en parler"
+            "Vrai",
+            "Faux"
           ],
           "bonne": 2,
-          "fun": "Orange. On vous ment depuis toujours."
+          "fun": "Faux. Tu prends sa place : deuxième. Le premier est toujours devant, tranquille."
         },
         {
-          "q": "Combien de cœurs possède une pieuvre ?",
+          "q": "Zéro est un nombre pair.",
           "choix": [
-            "Un seul, brisé",
-            "Deux",
-            "Trois",
-            "Huit, un par bras"
+            "Vrai",
+            "Faux"
           ],
-          "bonne": 3,
-          "fun": "Trois. Et elle ne t'aime avec aucun."
+          "bonne": 1,
+          "fun": "Vrai. Divisible par 2, sans reste. Comme ton QI."
         },
         {
-          "q": "La bonne réponse à cette question est :",
+          "q": "Les chauves-souris sont aveugles.",
           "choix": [
-            "La réponse B",
-            "La réponse C",
-            "La réponse D",
-            "La réponse D"
-          ],
-          "bonne": 4,
-          "fun": "La D dit que c'est la D. La C aussi. Mais la C, c'est pas la D."
-        },
-        {
-          "q": "Quel est l'animal national de l'Écosse ?",
-          "choix": [
-            "Le mouton",
-            "Le monstre du Loch Ness",
-            "La licorne",
-            "Un monsieur en kilt"
-          ],
-          "bonne": 3,
-          "fun": "La licorne. Officiellement. Des adultes ont signé."
-        },
-        {
-          "q": "En 1932, l'armée australienne a perdu face à…",
-          "choix": [
-            "La Nouvelle-Zélande",
-            "Des émeus",
-            "Des kangourous boxeurs",
-            "Un barbecue"
+            "Vrai",
+            "Faux"
           ],
           "bonne": 2,
-          "fun": "Des émeus. Avec des mitrailleuses. Ils ont perdu quand même."
+          "fun": "Faux. Elles voient très bien. Et elles t'ont vu hésiter."
+        },
+        {
+          "q": "La foudre peut frapper deux fois au même endroit.",
+          "choix": [
+            "Vrai",
+            "Faux"
+          ],
+          "bonne": 1,
+          "fun": "Vrai. La tour Eiffel se la prend des dizaines de fois par an."
+        },
+        {
+          "q": "Un kilo de plumes est plus léger qu'un kilo de plomb.",
+          "choix": [
+            "Vrai",
+            "Faux"
+          ],
+          "bonne": 2,
+          "fun": "Faux. Un kilo, c'est un kilo. Les plumes ont juste meilleure réputation."
+        },
+        {
+          "q": "Une année-lumière est une unité de temps.",
+          "choix": [
+            "Vrai",
+            "Faux"
+          ],
+          "bonne": 2,
+          "fun": "Faux. C'est une distance. Le nom ment, comme toi au réveil."
+        },
+        {
+          "q": "Sept mois de l'année ont 31 jours.",
+          "choix": [
+            "Vrai",
+            "Faux"
+          ],
+          "bonne": 1,
+          "fun": "Vrai. Janvier, mars, mai, juillet, août, octobre, décembre. Tu as compté sur tes phalanges, avoue."
+        },
+        {
+          "q": "Tous les carrés sont des rectangles.",
+          "choix": [
+            "Vrai",
+            "Faux"
+          ],
+          "bonne": 1,
+          "fun": "Vrai. Quatre angles droits. Le carré est un rectangle qui a fait des efforts."
+        },
+        {
+          "q": "Une année compte exactement 52 semaines.",
+          "choix": [
+            "Vrai",
+            "Faux"
+          ],
+          "bonne": 2,
+          "fun": "Faux. 52 semaines et un jour, deux les années bissextiles. Ce jour-là, tu l'as perdu à répondre."
+        },
+        {
+          "q": "Le son voyage plus vite dans l'eau que dans l'air.",
+          "choix": [
+            "Vrai",
+            "Faux"
+          ],
+          "bonne": 1,
+          "fun": "Vrai. Quatre fois plus vite. Les poissons t'entendent te tromper."
+        },
+        {
+          "q": "Si tu prends deux pommes à quelqu'un qui en possède cinq, tu en as trois.",
+          "choix": [
+            "Vrai",
+            "Faux"
+          ],
+          "bonne": 2,
+          "fun": "Faux. Tu en as deux. Lui en a trois. Et il est vexé."
         }
       ]
     },
@@ -88,7 +131,7 @@
       "titre": "À QUI EST CE RÉCAP SPOTIFY ?",
       "intro": "Une intimité musicale va être exposée. Quelqu'un, quelque part, va le regretter.",
       "duree": 60,
-      "gain": 150,
+      "gain": 100,
       "questions": [
         {
           "nom": "RÉCAP SPOTIFY N°1",
@@ -160,18 +203,6 @@
           ],
           "bonne": 4,
           "fun": "Salomé Francheteau, belle jeune femme dans la fleur de l'âge, extrêmement bien conservée. Sortez les mains de vos slips, les enfants : son cœur n'est plus à prendre. En revanche, Ines est toujours disponible."
-        },
-        {
-          "nom": "EXEMPLE : PLAYLIST N°2",
-          "titres": [
-            "Titre à remplacer",
-            "Encore un titre",
-            "Un titre gênant",
-            "Le même en remix",
-            "Une berceuse"
-          ],
-          "image": "",
-          "proprio": "A_REMPLIR"
         }
       ]
     },
@@ -185,7 +216,7 @@
       "type": "chips",
       "titre": "LA CHIPS MYSTÈRE",
       "intro": "Goûte. Écris ce que c'est. Tu as 6 essais. Le présentateur juge. Le présentateur a toujours raison.",
-      "gain": 200,
+      "gain": 100,
       "phrases": [
         "Qu'est-ce que tu viens d'avaler ?",
         "Et ça, c'est quoi ?",
@@ -193,6 +224,50 @@
         "Mâche. Réfléchis. Panique.",
         "C'est une chips. Mais laquelle ?",
         "Ton palais est-il encore en vie ?"
+      ]
+    },
+    {
+      "type": "playlist",
+      "titre": "À QUI EST CE RÉCAP SPOTIFY ? (ENCORE)",
+      "intro": "Vous pensiez que c'était fini ? Une autre intimité musicale va tomber.",
+      "duree": 60,
+      "gain": 100,
+      "questions": [
+        {
+          "nom": "RÉCAP SPOTIFY N°2",
+          "titres": [
+            { "t": "Dai Dai", "a": "Shakira & Burna Boy", "img": "recap2-1.jpg" },
+            { "t": "SPA", "a": "GIMS & Theodora", "img": "recap2-2.jpg" },
+            { "t": "BLOQUÉ", "a": "GIMS & L2B", "img": "recap2-3.jpg" },
+            { "t": "Soleil", "a": "GIMS", "img": "recap2-4.jpg" },
+            { "t": "Miss Kitoko", "a": "Theodora", "img": "recap2-5.jpg" },
+            { "t": "ONE TRACK MIND", "a": "Naïka", "img": "recap2-6.jpg" },
+            { "t": "Tour du monde (feat. L2B)", "a": "Soolking", "img": "recap2-7.jpg" },
+            { "t": "La recette", "a": "Jeck & Carla", "img": "recap2-8.jpg" },
+            { "t": "Pilé", "a": "Mauvais Djo", "img": "recap2-9.jpg" }
+          ],
+          "image": "",
+          "choix": [
+            {
+              "label": "Cassie",
+              "sous": ""
+            },
+            {
+              "label": "La sœur de Jerem",
+              "sous": "(Emeline)"
+            },
+            {
+              "label": "Lise Guéguand",
+              "sous": "(ex de Timot)"
+            },
+            {
+              "label": "Morgane Merrieau",
+              "sous": "(ex de Léo)"
+            }
+          ],
+          "bonne": 2,
+          "fun": "Magnifique jeune femme qui n'a rien à envier à notre Miss France. Une beauté transmise de génération en génération, uniquement du côté des femmes. Son cœur est malheureusement déjà conquis par un grand chevalier. Ines est toujours disponible pour ceux qui cherchent."
+        }
       ]
     },
     {
@@ -208,9 +283,8 @@
       "regles": "Dessine ton mot, passe ton carnet, devine le dessin du voisin, et on recommence. À la fin, on ouvre tout devant tout le monde.",
       "dureeDessin": 70,
       "dureeMot": 35,
-      "gain": 50,
+      "gain": 75,
       "mots": [
-        "Raclette",
         "Barbecue",
         "Coup de soleil",
         "Gueule de bois",
@@ -235,7 +309,6 @@
         "Astronaute",
         "Feu d'artifice",
         "Kebab",
-        "Fondue",
         "Radar automatique",
         "Contrôle technique",
         "Belle-mère",
@@ -274,11 +347,68 @@
       ]
     },
     {
+      "type": "playlist",
+      "titre": "À QUI EST CE RÉCAP SPOTIFY ? (LE RETOUR)",
+      "intro": "On pensait avoir touché le fond. Il y avait un sous-sol.",
+      "duree": 60,
+      "gain": 100,
+      "questions": [
+        {
+          "nom": "RÉCAP SPOTIFY N°3",
+          "titres": [
+            "Titre à remplir",
+            "Titre à remplir",
+            "Titre à remplir",
+            "Titre à remplir",
+            "Titre à remplir"
+          ],
+          "image": "",
+          "choix": [
+            {
+              "label": "Noémie Hugnot",
+              "sous": ""
+            },
+            {
+              "label": "Maé Audert",
+              "sous": "(ex de Leuji)"
+            },
+            {
+              "label": "Chiara",
+              "sous": "(ex de Max)"
+            },
+            {
+              "label": "L'autre sœur de Jerem",
+              "sous": "(Ludivine)"
+            }
+          ],
+          "bonne": 3,
+          "fun": "Véritable amour ou pansement sur le cœur ? Nul n'a la réponse à cette terrible question. Depuis la rupture avec son premier amour, Max n'a jamais été le même. Il espère secrètement récupérer son amour de jeunesse, au péril de son amitié."
+        }
+      ]
+    },
+    {
+      "type": "lele",
+      "titre": "OÙ EST LE LÉLÉ ?",
+      "intro": "Il s'est caché. Il est quelque part. Le premier qui le trouve a le droit de le regarder de haut.",
+      "chrono": 30,
+      "gain": 250,
+      "questions": [
+        {
+          "q": "Trouve le Lélé",
+          "image": "lele.jpg",
+          "x": 4174,
+          "y": 2650,
+          "r": 44,
+          "fun": "Il était là depuis le début. Il vous regardait chercher."
+        }
+      ]
+    },
+    {
       "type": "undercover",
       "titre": "UNDERCOVER",
       "intro": "Tout le monde a le même mot. Sauf une personne. Elle ne le sait pas.",
       "duree": 60,
-      "gain": 200,
+      "gain": 100,
       "questions": [
         {
           "civils": "Raclette",
@@ -404,7 +534,7 @@
       "nom": "Timothée",
       "alias": "Timot la Vitesse",
       "av": "🏃",
-      "photo": "",
+      "photo": "timot.png",
       "texte": "Soldat téméraire. Beaucoup de lacunes. Heureusement, il court extrêmement vite sur le sable.",
       "stats": [
         [
@@ -425,7 +555,7 @@
       "nom": "Léo",
       "alias": "LéLé le Diable",
       "av": "😈",
-      "photo": "",
+      "photo": "leo.png",
       "texte": "Le diable incarné. Si vous vous blessez, évitez l'hôpital où il est affecté. On ne connaît personne de plus méchant.",
       "stats": [
         [
@@ -446,7 +576,7 @@
       "nom": "Jérémie",
       "alias": "Djéstar",
       "av": "⚽",
-      "photo": "",
+      "photo": "jerem.png",
       "texte": "Footballeur semi-professionnel, pied gauche en or. À deux doigts de finir rappeur. Sa voix s'est cassée avant le contrat.",
       "stats": [
         [
@@ -467,7 +597,7 @@
       "nom": "Maxime",
       "alias": "Le Joyeux Lutin",
       "av": "🧝",
-      "photo": "",
+      "photo": "max.png",
       "texte": "Ne sait pas quoi faire de sa vie, à part jouer à Clash of Clans toute la journée. Son village va très bien, merci.",
       "stats": [
         [
@@ -488,7 +618,7 @@
       "nom": "Titouan",
       "alias": "Aziz le Brigand",
       "av": "🥷",
-      "photo": "",
+      "photo": "aziz-le-brigand.png",
       "texte": "Retrouvé un matin sur une plage de Dunkerque, sans explication. Recherché dans onze départements pour vol de couscous.",
       "stats": [
         [
@@ -509,7 +639,7 @@
       "nom": "Joseph",
       "alias": "Leuji",
       "av": "🐌",
-      "photo": "",
+      "photo": "leuji-tete.png",
       "texte": "Aventurier téméraire. Toujours en retard, même à ses propres anniversaires. S'il est déjà arrivé ce soir, c'est historique.",
       "stats": [
         [

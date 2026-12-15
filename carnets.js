@@ -62,12 +62,14 @@ function avancer(t) {
   return t.k < t.nb;
 }
 
-// feuilletage : page 0 = mot secret, 1..nb = pages, nb + 1 = carnet entier
+// feuilletage : de chaque carnet on ne montre que le premier dessin (page 1) puis le dernier, avec la derniere devinette (page nb)
+const vues = t => (t.nb > 2 ? [1, t.nb] : [t.nb]);
 function feuilleter(t, sens) {
-  let c = t.carnet, p = t.page + sens;
-  if (p > t.nb + 1) { c++; p = 0; } else if (p < 0) { c--; p = t.nb + 1; }
+  const l = vues(t);
+  let c = t.carnet, i = l.indexOf(t.page) + sens; // page 0 (pas encore ouvert) : indexOf -1, on tombe sur la premiere vue
+  if (i >= l.length) { c++; i = 0; } else if (i < 0) { c--; i = l.length - 1; }
   if (c < 0 || c >= t.carnets.length) return false;
-  t.carnet = c; t.page = p;
+  t.carnet = c; t.page = l[i];
   return true;
 }
 

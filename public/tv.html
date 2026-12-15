@@ -10,9 +10,10 @@
   <canvas id="chaos" width="1920" height="1080"></canvas>
   <div id="popups"></div>
   <div id="flash"></div>
-  <div id="admin" hidden><b>QR SECRET DU PRÉSENTATEUR</b><img alt="QR code de la régie"><span>Scanne vite, puis touche A pour cacher.</span></div>
+  <div id="admin" hidden><b>QR SECRET DU PRÉSENTATEUR</b><img alt="QR code de la régie"><span>Scanne vite, puis touche A pour cacher.</span><button id="regieIci">🎛️ OUVRIR LA RÉGIE SUR CET ORDI</button></div>
+  <div id="qrJoueurs" hidden><b>TU AS ÉTÉ ÉJECTÉ ? REVIENS !</b><div class="code"></div><span class="url"></span><small>Même wifi, scanne, reprends ton surnom : tes points t'attendent.</small></div>
   <div id="coupure" hidden>CONNEXION AU JEU PERDUE…</div>
-  <button id="allumer"><span>ALLUMER LA TÉLÉ</span><small><u>A : QR secret pour piloter depuis ton téléphone</u><br>Espace : suite &nbsp; ← : retour &nbsp; M : mains &nbsp; C : chaos &nbsp; P : popup &nbsp; S : son &nbsp; F : plein écran</small></button>
+  <button id="allumer"><span>ALLUMER LA TÉLÉ</span><small><u>A : QR secret pour piloter depuis ton téléphone</u><br>Espace : suite &nbsp; ← : retour &nbsp; M : mains &nbsp; C : chaos &nbsp; P : popup &nbsp; Q : QR joueurs &nbsp; S : son &nbsp; J : musique &nbsp; F : plein écran</small></button>
 </div>
 <video id="mains" src="/media/mains.webm" muted loop playsinline autoplay></video>
 <script src="/jeux.js"></script>

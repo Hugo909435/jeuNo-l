@@ -7,7 +7,7 @@ const ecart = (a, b) => ((((a - b + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
 const n0 = x => Math.round(x), n2 = x => Math.round(x * 100) / 100;
 
 // ------------------------------------------------------------------ SUMO
-const C = 600, RING_MIN = 230, RING_MAX = 500, WARN = 4, SHRINK = 110, SUMO_R = 44, TURN = 2.7, ACCEL = 1500, VMAX = 540,
+const C = 600, RING_MIN = 230, RING_MAX = 500, WARN = 6, SHRINK = 110, SUMO_R = 44, TURN = 2.7, ACCEL = 1500, VMAX = 540,
   DAMP = 2.4, REBOND = .78, POUSSE = 1.4, FEU_T = 1.1, FEU_POUSSE = 2.4, FEU_V = 1.28, VIES = 3, REAPP = 1.3, INVULN = 1.6;
 const MORT_SUBITE = 90, LIMITE = 140; // garde-fou : un combat ne peut pas durer toute la soiree
 

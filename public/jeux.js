@@ -49,7 +49,13 @@ function creerVueJeu(toile, jeu, equipe, moi = -1) {
   }
 
   function dessineSprint(dt) {
-    const n = equipe.length, px = Math.min(W / 420, H / 420, 2.4), haut = H * .13, voie = (H * .93 - haut) / n, g = 46 * px, d = W - 60 * px;
+    // sur le telephone, la bande du bas est prise par le bouton « TAPE ! »
+    const n = equipe.length, px = Math.min(W / 420, H / 420, 2.4), haut = H * .13, bas = toile.dataset.fixe ? H * .93 : H - 84 * W / (toile.clientWidth || W);
+    const voie = (bas - haut) / n, g = 46 * px, d = W - 60 * px;
+    // classement en direct : arrives d'abord (par temps), puis le plus loin sur la piste
+    const rang = [], ordre = im.s.map((x, i) => i).sort((a, b) => (im.s[a][2] || 1e9) - (im.s[b][2] || 1e9) || im.s[b][0] - im.s[a][0]);
+    ordre.forEach((i, k) => { rang[i] = k; });
+    const parti = !(im.c > 0) && im.s.some(x => x[0] > 0);
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#f0c766'; c.fillRect(0, 0, W, H);
     c.fillStyle = '#2bb5d8'; c.fillRect(0, 0, W, haut * .72); c.fillStyle = '#fff8dd'; c.fillRect(0, haut * .72, W, haut * .08);
     im.s.forEach(([pos, v, temps], i) => {
@@ -65,7 +71,12 @@ function creerVueJeu(toile, jeu, equipe, moi = -1) {
       c.moveTo(x, hanche); c.lineTo(x + b * h * .24, sol); c.moveTo(x, hanche); c.lineTo(x - b * h * .24, sol); c.moveTo(x, hanche); c.lineTo(x, cou);
       c.moveTo(x, cou + h * .06); c.lineTo(x - b * h * .22, cou + h * .24); c.moveTo(x, cou + h * .06); c.lineTo(x + b * h * .22, cou + h * .24); c.stroke();
       c.font = `${h * .42}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`; c.textAlign = 'center'; c.fillStyle = '#000'; c.fillText(j.av, x, cou);
-      const t = j.nom + (temps ? `  🏁 ${temps.toFixed(1)} s` : ''), f = Math.min(voie * .17, 15 * px); c.font = `900 ${f}px "Arial Black", Impact, system-ui, sans-serif`;
+      if (parti) { // pastille de place, a gauche du depart : or, argent, bronze, puis les autres
+        const r = Math.min(voie * .3, 16 * px), bx = 22 * px, by = y + voie / 2, k = rang[i];
+        c.fillStyle = ['#ffc928', '#e3e7ef', '#e0904f'][k] || '#14063f'; c.beginPath(); c.arc(bx, by, r, 0, TAU); c.fill();
+        c.textBaseline = 'middle'; texte(String(k + 1), bx, by + r * .06, r * 1.15, k < 3 ? '#14063f' : '#fff', false); c.textBaseline = 'alphabetic';
+      }
+      const t = j.nom + (temps ? `  🏁 ${temps.toFixed(1)} s` : ''), f = Math.min(voie * .26, 15 * px); c.font = `900 ${f}px "Arial Black", Impact, system-ui, sans-serif`;
       const l = c.measureText(t).width / 2; texte(t, Math.max(l + 8 * px, Math.min(W - l - 8 * px, x)), y + f * 1.05, f, i === moi ? '#ffe25a' : '#fff');
     });
     if (!(im.c > 0)) texte(`${im.t.toFixed(1)} s`, W / 2, haut * .62, Math.min(haut * .42, 26 * px), '#fff');

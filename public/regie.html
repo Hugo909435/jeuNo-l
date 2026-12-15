@@ -1,14 +1,74 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Régie</title><link rel="stylesheet" href="/tel.css"></head>
-<body><main><h1>Régie secrète</h1><p id="ou">Connexion…</p><p id="secret" class="carte" hidden></p>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Régie</title><link rel="stylesheet" href="/tel.css"><style>
+body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+main{gap:16px}
+.entete{position:sticky;top:0;z-index:5;margin:-16px -16px 0;padding:max(12px,env(safe-area-inset-top)) 16px 10px;background:#0f0258ee;backdrop-filter:blur(6px);border-bottom:2px solid #ffffff1f}
+.entete .ligne1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#titre{font-size:22px;color:#ffc928;line-height:1.15}
+#prog{font-size:14px;opacity:.75;white-space:nowrap}
+#ou{font-size:15px;font-weight:600;opacity:.9;margin-top:2px}
+.progres{height:6px;border-radius:3px;background:#ffffff1f;margin-top:8px;overflow:hidden}.progres i{display:block;height:100%;width:0;background:#ffc928;transition:width .3s}
+.bloc{display:grid;gap:10px}
+.bloc>h2,details>summary{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#ffc928;opacity:.85}
+.bloc>h2 span{float:right;color:#fff4cf;letter-spacing:0;text-transform:none;font-size:14px}
+#rien{font-size:16px;font-weight:600;opacity:.75}
+#secret{font-size:18px;text-align:left;padding:14px 16px;background:#fff4cf}#secret::before{content:'🤫 Toi seul vois ça';display:block;font-size:13px;opacity:.6;margin-bottom:4px}
+#prev{text-align:left;padding:14px 16px}#prev b{display:block;font-size:18px;line-height:1.25}#prev p{margin-top:6px;font-size:15px;font-weight:600;line-height:1.35}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:#0f0258f2;border-top:2px solid #ffffff1f}
+.nav .sec{padding:0 18px;font-size:22px}
+.nav .gros{padding:16px 10px;font-size:20px;line-height:1.15}
+.effets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.effets .sec{padding:12px 4px;font-size:15px}
+#js{gap:6px}
+.lig{background:#ffffff12;border-radius:12px;padding:6px 6px 6px 12px;font-size:17px}
+.lig span{overflow-wrap:anywhere}.lig .pt{color:#ffc928;margin-left:6px}
+.lig.off{opacity:.55}.lig .vote{display:block;font-size:14px;color:#ffb3d6}.lig .vote.ok{color:#7dffb0}.lig i{font-style:normal;font-size:12px;margin-right:4px;vertical-align:2px}
+.lig button{padding:10px 10px;font-size:15px}.lig .virer{background:transparent;border:2px solid #ff6b8f;color:#ff9db5}
+details{background:#ffffff0d;border-radius:14px;padding:14px}
+details>summary{cursor:pointer}details[open]>summary{margin-bottom:12px}
+details p,details li{font-size:15px;font-weight:600;line-height:1.45}details ul{padding-left:18px;display:grid;gap:4px}
+kbd{font:inherit;background:#fff4cf;color:#14063f;border-radius:5px;padding:0 6px}
+.danger{display:grid;gap:8px}.danger .sec{background:#5a1030}
+</style></head>
+<body><main>
+<header class="entete"><div class="ligne1"><b id="titre">Régie</b><span id="prog"></span></div><p id="ou">Connexion…</p><div class="progres"><i id="barre"></i></div></header>
+
+<section class="bloc"><h2>Maintenant</h2>
+<p id="rien">Rien à régler ici : appuie sur le bouton jaune en bas.</p>
+<div id="prev" class="carte" hidden></div>
+<p id="secret" class="carte" hidden></p>
 <form id="rep" class="saisie" hidden><p>La vraie réponse (toi seul la vois) :</p><input maxlength="40" placeholder="Ex. : Crème-oignon" autocomplete="off" enterkeyhint="done" aria-label="La vraie réponse"><button class="sec">ENREGISTRER LA RÉPONSE</button></form>
 <div id="jury"></div>
 <div class="deux" id="corriger" hidden><button class="sec" id="juste">✅ Trouvé</button><button class="sec" id="faux">❌ Raté</button></div>
 <button class="sec" id="stop" hidden>✋ Arrêter la partie maintenant</button>
-<div id="paquets" class="saisie" hidden><button class="gros" id="encore">🥔 MANCHE SUIVANTE</button><button class="gros" id="fini" style="background:#ff2f92;color:#fff;box-shadow:0 6px #8a0048">PASSER AU PROCHAIN JEU ▶</button></div>
-<button class="gros" id="suite" data-a="suivant">SUITE ▶</button><button class="sec" data-a="precedent">◀ Retour</button>
-<div class="deux"><button class="sec" data-t="mains">🙌 Mains</button><button class="sec" data-t="chaos">💥 Chaos total</button><button class="sec" data-t="popup">🪟 Popup</button><button class="sec" data-t="emojis">🧀 Pluie de trucs</button><button class="sec" data-t="trombone">🎺 Trombone</button><button class="sec" data-t="suspense">😱 Suspense</button></div>
-<div id="js"></div><button class="sec" id="finale">🏁 Sauter à la finale</button><button class="sec" id="raz">Remettre la partie à zéro</button></main>
+<button class="sec" id="sauter" hidden>⏭️ Sauter ce jeu (bug)</button>
+<div id="paquets" hidden><button class="sec" id="encore">🔁 REJOUER</button></div>
+</section>
+
+<section class="bloc"><h2>Joueurs <span id="nbj"></span></h2><div id="js"></div>
+<button class="sec" data-t="qr">📱 Afficher / cacher le QR code des joueurs sur la télé</button></section>
+
+<section class="bloc"><h2>Ambiance sur la télé</h2>
+<div class="effets"><button class="sec" data-t="mains">🙌 Mains</button><button class="sec" data-t="chaos">💥 Chaos</button><button class="sec" data-t="popup">🪟 Popup</button><button class="sec" data-t="emojis">🧀 Pluie</button><button class="sec" data-t="trombone">🎺 Trombone</button><button class="sec" data-t="suspense">😱 Suspense</button></div>
+</section>
+
+<details><summary>❓ Aide et raccourcis</summary>
+<ul>
+<li>Le bouton jaune en bas fait toujours avancer le jeu. Son texte dit ce qu'il va faire.</li>
+<li>Recharger une page (télé, régie, téléphone) ne perd rien : tout est enregistré sur l'ordi.</li>
+<li>Un joueur a quitté la page sans faire exprès : bouton « QR code des joueurs » (sous la liste), il rescanne et reprend son surnom.</li>
+<li>Téléphone mort : le joueur reprend son surnom sur un autre téléphone (libre en moins de 30 s), il garde ses points.</li>
+<li>« Virer » retire le joueur et efface son score : à garder pour les vrais intrus.</li>
+<li>Sur le clavier de la télé : <kbd>Espace</kbd> suite, <kbd>←</kbd> retour, <kbd>N</kbd> rejouer, <kbd>F</kbd> plein écran, <kbd>A</kbd> QR code de la régie, <kbd>Q</kbd> QR code des joueurs, <kbd>S</kbd> couper le son, <kbd>J</kbd> couper juste la musique.</li>
+</ul>
+</details>
+
+<details><summary>⚙️ Réglages avancés</summary>
+<div class="danger"><p>Ces boutons demandent deux appuis.</p>
+<button class="sec" id="finale">🏁 Sauter à la finale</button>
+<button class="sec" id="raz">♻️ Remettre la partie à zéro (garde les joueurs, scores à 0)</button></div>
+</details>
+</main>
+<nav class="nav"><button class="sec" data-a="precedent" aria-label="Retour">◀</button><button class="gros" id="suite" data-a="suivant">SUITE ▶</button></nav>
 <script>
 'use strict';
 const pin = new URLSearchParams(location.search).get('pin') || '', $ = s => document.querySelector(s);
@@ -21,7 +81,7 @@ function deuxFois(b, f) {
   b.onclick = () => { if (m) { raz(); f(); } else { b.textContent = 'Sûr ?'; m = setTimeout(raz, 2500); } };
 }
 deuxFois($('#raz'), () => api({ a: 'raz' }));
-const NOM = { lobby: "Salle d'attente", intro: 'Intro', fiche: 'Candidat', question: 'Question', gout: 'Dégustation', mini: 'Mini-jeu', esquisse: 'Esquissé', mots: 'Mots secrets', vote: 'Vote', scores: 'Scores', final: 'Finale' };
+const NOM = { lobby: "Salle d'attente", intro: 'Intro', fiche: 'Candidat', question: 'Question', gout: 'Dégustation', mini: 'Mini-jeu', esquisse: 'Esquissé', lele: 'Où est le Lélé', mots: 'Mots secrets', vote: 'Vote', scores: 'Scores', final: 'Finale' };
 const ETAT = { annonce: 'présentation des candidates', attente: 'prêt à lancer', feuillette: 'on feuillette les carnets', ouvert: 'réponses ouvertes', verrou: 'verrouillé, SUITE pour révéler', revele: 'révélé' };
 const f = new EventSource('/flux?role=regie&pin=' + encodeURIComponent(pin));
 f.onerror = () => { $('#ou').textContent = f.readyState === 2 ? 'Accès refusé : reprends le lien affiché dans la fenêtre noire.' : 'Reconnexion…'; };
@@ -33,20 +93,24 @@ $('#rep').onsubmit = e => { e.preventDefault(); champ.blur(); api({ a: 'reponse'
 $('#juste').onclick = () => api({ a: 'corriger', ok: true });
 $('#faux').onclick = () => api({ a: 'corriger', ok: false });
 $('#encore').onclick = () => api({ a: 'paquet' });
-$('#fini').onclick = () => api({ a: 'finirChips' });
 deuxFois($('#stop'), () => api({ a: 'arreter' }));
 deuxFois($('#finale'), () => api({ a: 'finale' }));
+deuxFois($('#sauter'), () => api({ a: 'sauter' }));
 function paquets(v) {
   const g = v.p === 'gout', mj = v.p === 'mini', direct = mj && v.t.etat === 'ouvert';
   if (v.t && v.t.etat === 'annonce') $('#suite').textContent = `FAIRE ENTRER LA CANDIDATE ${v.t.montre + 1}/${v.t.nbOpts} ▶`;
+  $('#sauter').hidden = !v.manche;
   $('#stop').hidden = !direct; $('#encore').textContent = mj || v.p === 'esquisse' ? '🔁 REJOUER' : '🥔 MANCHE SUIVANTE';
   const fe = v.t && v.t.feuille, page = fe && fe.pages[fe.page - 1], devine = !!page && !page.dessin;
   $('#corriger').hidden = !devine; // les points ne tombent qu'a la fin : on peut changer d'avis
   if (devine) { $('#juste').style.background = page.ok ? '#0a7a3c' : ''; $('#faux').style.background = page.ok ? '' : '#b3123a'; }
   if (v.p === 'esquisse') $('#suite').textContent = v.t.etat === 'attente' ? (v.joueurs.filter(j => j.la).length < 2 ? 'IL FAUT AU MOINS 2 JOUEURS' : 'DISTRIBUER LES CARNETS ▶')
-    : v.t.etat === 'ouvert' ? 'FINIR CE TOUR SANS ATTENDRE ▶' : !fe ? 'SUITE ▶' : fe.page <= fe.nb ? 'PAGE SUIVANTE ▶' : fe.n < fe.sur ? 'CARNET SUIVANT ▶' : 'VOIR LES POINTS ▶';
+    : v.t.etat === 'ouvert' ? 'FINIR CE TOUR SANS ATTENDRE ▶' : !fe ? 'SUITE ▶' : fe.page < fe.nb ? 'DERNIER DESSIN ▶' : fe.n < fe.sur ? 'CARNET SUIVANT ▶' : 'VOIR LES POINTS ▶';
+  if (v.p === 'esquisse' && v.t.vitrine) $('#suite').textContent = `RETIRER LE CARNET DE ${v.t.vitrine.nom.toUpperCase()} ▶`;
   if (mj && v.t.etat === 'attente') $('#suite').textContent = v.manche.type === 'sumo' ? 'LANCER LE COMBAT ▶' : 'LANCER LA COURSE ▶';
-  $('#rep').hidden = !g; $('#paquets').hidden = !v.choixPaquet; $('#suite').hidden = !!v.choixPaquet || direct;
+  if (v.p === 'mots' && v.mots && !v.mots.premier) $('#suite').textContent = `LANCER LA ROUE SANS ATTENDRE (${v.mots.prets}/${v.mots.nb} prêts) ▶`;
+  $('#rep').hidden = !g; $('#paquets').hidden = !v.choixPaquet; $('#suite').hidden = direct;
+  if (v.choixPaquet) $('#suite').textContent = 'PASSER AU JEU SUIVANT ▶';
   if (!g) { etapeRep = -1; return; }
   enregistree = v.reponse;
   if (etapeRep !== v.etape) { etapeRep = v.etape; champ.value = v.reponse; }
@@ -77,19 +141,42 @@ function jury(v) {
   const faits = l.filter(x => x.v).reverse();
   if (faits.length) { const d = creer('details'); d.open = ouvert; d.append(creer('summary', '', `Corriger un verdict (${faits.length})`)); for (const x of faits) { const r = creer('div', 'ligne'); r.append(creer('span', '', `${qui(x)} : ${x.txt}`), boutons(x)); d.append(r); } z.append(d); }
 }
-function ligne(j) {
+// avant chaque partie : qui est la, qui manque, et les pieges de la soiree
+function prevention(v) {
+  const lancer = (v.p === 'mini' || v.p === 'esquisse') && v.t && v.t.etat === 'attente', z = $('#prev');
+  z.hidden = !(v.p === 'lobby' || lancer);
+  if (z.hidden) return;
+  const partis = v.joueurs.filter(j => !j.la), l = [];
+  if (partis.length) l.push(`⚠️ Déconnectés : ${partis.map(j => j.av + ' ' + j.nom).join(', ')}.`, lancer
+    ? "Ils ne joueront PAS cette partie si tu lances maintenant. Attends qu'ils rallument leur téléphone (ils reviennent tout seuls avec leurs points)."
+    : "Pas grave : ils reviennent tout seuls avec leurs points en rallumant leur téléphone.");
+  else if (v.joueurs.length) l.push(`✅ Tout le monde est là (${v.joueurs.length} joueurs).`);
+  l.push("Téléphone mort : il reprend son surnom sur un autre tél (libre en 30 s), points gardés. Pas de « Virer » : ça efface le score.");
+  if (v.p === 'lobby') l.push("Garde l'ordi allumé sur le même Wi-Fi et ne touche pas à contenu.json (scores remis à zéro).");
+  const s = JSON.stringify(l); if (z.dataset.s === s) return;
+  z.dataset.s = s; z.replaceChildren(...l.map((t, i) => creer(i ? 'p' : 'b', '', t)));
+}
+// pendant une question ou un vote : qui a repondu, qui on attend encore
+const enVote = v => !!v.t && !v.t.libre && ['ouvert', 'verrou'].includes(v.t.etat) && v.p !== 'mini';
+function ligne(j, v) {
   const d = document.createElement('div'), t = document.createElement('span'), x = document.createElement('button');
-  d.className = 'lig'; t.textContent = `${j.av} ${j.nom} : ${j.score}${j.la ? '' : ' (parti)'}`; d.append(t);
+  d.className = 'lig' + (j.la ? '' : ' off'); t.append(creer('i', '', j.la ? '🟢' : '⚫'), `${j.av} ${j.nom}`, creer('b', 'pt', String(j.score)), j.la ? '' : creer('small', '', ' (déconnecté)'));
+  if (enVote(v)) t.append(creer('small', 'vote' + (j.repondu ? ' ok' : ''), j.id === v.t.exclu ? 'ne vote pas (sa playlist)' : j.repondu ? '✅ a répondu' : '⏳ attend'));
+  d.append(t);
   for (const n of [-50, 50]) { const b = document.createElement('button'); b.textContent = n > 0 ? '+50' : '−50'; b.onclick = () => api({ a: 'points', id: j.id, n }); d.append(b); }
-  x.textContent = 'Virer'; deuxFois(x, () => api({ a: 'virer', id: j.id })); d.append(x);
+  x.className = 'virer'; x.textContent = 'Virer'; deuxFois(x, () => api({ a: 'virer', id: j.id })); d.append(x);
   return d;
 }
 f.addEventListener('etat', e => {
   const v = JSON.parse(e.data), n = v.joueurs.filter(j => j.repondu).length;
-  $('#ou').textContent = [NOM[v.p], v.manche && v.manche.titre, v.q && `${v.q.n}/${v.q.sur}`, v.t && (v.p === 'mini' && v.t.etat === 'ouvert' ? 'partie en cours' : ETAT[v.t.etat]), v.t && !v.t.libre && v.p !== 'mini' && v.t.etat !== 'annonce' && (v.p !== 'esquisse' || v.t.etat === 'ouvert') && `${n}/${v.joueurs.length} réponses`].filter(Boolean).join(' · ');
+  $('#titre').textContent = [NOM[v.p], v.manche && v.manche.titre].filter(Boolean).join(' · ');
+  $('#prog').textContent = `étape ${v.etape + 1}/${v.total}`; $('#barre').style.width = (100 * v.etape / Math.max(1, v.total - 1)) + '%';
+  $('#nbj').textContent = v.joueurs.length ? `${v.joueurs.filter(j => j.la).length}/${v.joueurs.length} connectés` : 'personne pour le moment';
+  $('#ou').textContent = [v.q && `${v.q.n}/${v.q.sur}`, v.t && (v.p === 'mini' && v.t.etat === 'ouvert' ? 'partie en cours' : ETAT[v.t.etat]), v.t && !v.t.libre && v.p !== 'mini' && v.t.etat !== 'annonce' && (v.p !== 'esquisse' || v.t.etat === 'ouvert') && `${n}/${v.joueurs.length} réponses`].filter(Boolean).join(' · ');
   $('#secret').hidden = !v.secret; $('#secret').textContent = v.secret || '';
-  jury(v); paquets(v);
-  const s = JSON.stringify(v.joueurs.map(j => [j.id, j.nom, j.av, j.score, j.la])); if (s === sig) return;
-  sig = s; $('#js').replaceChildren(...v.joueurs.map(ligne));
+  jury(v); paquets(v); prevention(v);
+  $('#rien').hidden = ['#prev', '#secret', '#rep', '#corriger', '#stop', '#paquets'].some(x => !$(x).hidden) || !!$('#jury').childElementCount;
+  const s = JSON.stringify([enVote(v), v.t && v.t.exclu, v.joueurs.map(j => [j.id, j.nom, j.av, j.score, j.la, j.repondu])]); if (s === sig) return;
+  sig = s; $('#js').replaceChildren(...v.joueurs.map(j => ligne(j, v)));
 });
 </script></body></html>

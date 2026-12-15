@@ -3,13 +3,14 @@
 <body><main id="z"></main><footer id="jets" hidden><p>Jeter un truc sur la télé :</p><div class="jets"></div></footer>
 <div id="mini" hidden><canvas></canvas><p></p></div>
 <div id="ardoise" hidden></div>
+<div id="loupe" hidden><div class="titre"><span>Où est le Lélé ?</span><b class="reste"></b></div><canvas></canvas><div class="bas"><button class="sec" aria-label="Voir toute l'image">⤢</button><p class="aide">Pince pour zoomer · glisse pour bouger · touche le Lélé dès que tu le vois</p></div></div>
 <script src="/jeux.js"></script>
 <script src="/esquisse.js"></script>
 <script>
 'use strict';
 const z = document.querySelector('#z'), jets = document.querySelector('#jets');
 const au = l => l[Math.random() * l.length | 0];
-let id = null, flux, v, montre = false, etapeVue = -1, cle = '';
+let id = null, flux, v, montre = false, vuMot = false, etapeVue = -1, cle = '';
 try { id = localStorage.getItem('mamelon'); } catch {}
 function h(t, c, ...e) { const n = document.createElement(t); if (c) n.className = c; n.append(...e.flat().filter(x => x != null)); return n; }
 const api = d => fetch('/api', { method: 'POST', body: JSON.stringify({ id, ...d }) })
@@ -29,7 +30,7 @@ async function inscription(msg = '') {
     if (!noms || JSON.stringify(noms) === sig) return;
     sig = JSON.stringify(noms);
     liste.replaceChildren(...noms.map(n => {
-      const b = h('button', 'surnom', h('i', '', n.av), h('span', '', n.alias, h('small', '', n.pris ? 'déjà pris' : n.nom)));
+      const b = h('button', 'surnom', h('i', '', n.av), h('span', '', n.alias, h('small', '', n.pris ? 'déjà pris · se libère si le tel est coupé' : n.nom)));
       b.disabled = n.pris;
       b.onclick = async () => {
         const r = await api({ a: 'rejoindre', nom: n.nom });
@@ -44,7 +45,7 @@ async function inscription(msg = '') {
 }
 function connecter() {
   if (flux) flux.close();
-  flux = new EventSource('/flux?role=joueur&id=' + encodeURIComponent(id));
+  flux = new EventSource('/flux?role=joueur&id=' + encodeURIComponent(id) + '&sid=' + sid);
   flux.addEventListener('etat', e => { v = JSON.parse(e.data); decalage = v.maintenant - Date.now(); afficher(); });
   flux.addEventListener('jeu', e => { if (vueJeu) { const d = JSON.parse(e.data); vueJeu.recevoir(d); if (navigator.vibrate && d.ev.some(x => x[3] === vueJeu.moi && x[0] !== 'choc')) navigator.vibrate(120); } });
   flux.onerror = () => { if (flux.readyState === 2) inscription(); };
@@ -145,15 +146,133 @@ function planche(traits, encre) {
   pointes.append(gomme, annuler, vider);
   return [toile, pointes];
 }
+// ---------- ou est le lele : l'image entiere, qu'on fouille a deux doigts ----------
+const loupe = document.querySelector('#loupe'), lc = loupe.querySelector('canvas'), lx = lc.getContext('2d');
+const AIDE_LELE = 'Pince pour zoomer · glisse pour bouger · touche le Lélé dès que tu le vois';
+const lAide = loupe.querySelector('.aide'), lToutVoir = loupe.querySelector('.sec');
+let lImg = null, lSrc = '', lVue = null, lMarque = null, lRates = [], lBloque = 0, lEtape = -1;
+const doigts = new Map(); let geste = null;
+function ouvrirLoupe() {
+  const go = v.p === 'lele' && v.t.etat === 'ouvert' && v.lele && !v.lele.trouve;
+  loupe.hidden = !go;
+  if (!go) return;
+  if (lEtape !== v.etape) { lEtape = v.etape; lMarque = null; lRates = []; lBloque = 0; lVue = null; }
+  const src = '/media/' + encodeURIComponent(v.t.lele.image || '');
+  if (src !== lSrc) {
+    lSrc = src; lImg = new Image(); lVue = null; lAide.textContent = 'Chargement de l\'image…';
+    lImg.onload = () => { lAide.textContent = AIDE_LELE; lVue = null; peindreLoupe(); };
+    lImg.onerror = () => { lAide.textContent = "Image introuvable. Préviens le présentateur."; };
+    lImg.src = src;
+  }
+  peindreLoupe();
+}
+function cadreLoupe() {
+  const r = lc.getBoundingClientRect(), k = devicePixelRatio || 1;
+  if (lc.width !== Math.round(r.width * k) || lc.height !== Math.round(r.height * k)) { lc.width = Math.round(r.width * k); lc.height = Math.round(r.height * k); }
+  return r;
+}
+const pleine = r => Math.min(r.width / lImg.naturalWidth, r.height / lImg.naturalHeight);
+function borner(r) { // l'image ne s'echappe jamais de l'ecran
+  const W = lImg.naturalWidth * lVue.s, H = lImg.naturalHeight * lVue.s;
+  lVue.x = W <= r.width ? (r.width - W) / 2 : Math.min(0, Math.max(r.width - W, lVue.x));
+  lVue.y = H <= r.height ? (r.height - H) / 2 : Math.min(0, Math.max(r.height - H, lVue.y));
+}
+function zoomer(r, k, cx, cy) {
+  const min = pleine(r), max = Math.max(min * 2, 3), s = Math.min(max, Math.max(min, lVue.s * k));
+  lVue.x = cx - (cx - lVue.x) * s / lVue.s; lVue.y = cy - (cy - lVue.y) * s / lVue.s; lVue.s = s; borner(r);
+}
+function peindreLoupe() {
+  if (loupe.hidden || !lImg || !lImg.complete || !lImg.naturalWidth) return;
+  const r = cadreLoupe(), k = devicePixelRatio || 1;
+  if (!lVue) { lVue = { s: pleine(r), x: 0, y: 0 }; borner(r); }
+  lx.setTransform(k, 0, 0, k, 0, 0); lx.fillStyle = '#14063f'; lx.fillRect(0, 0, r.width, r.height);
+  lx.imageSmoothingQuality = 'high';
+  lx.drawImage(lImg, lVue.x, lVue.y, lImg.naturalWidth * lVue.s, lImg.naturalHeight * lVue.s);
+  const ecran = ([x, y]) => [lVue.x + x * lVue.s, lVue.y + y * lVue.s];
+  lx.lineWidth = 4; lx.font = '800 26px system-ui'; lx.textAlign = 'center'; lx.textBaseline = 'middle';
+  for (const p of lRates) { const [x, y] = ecran(p); lx.fillStyle = '#ff2f92'; lx.fillText('✕', x, y); }
+  if (lMarque) {
+    const [x, y] = ecran(lMarque);
+    lx.strokeStyle = '#14063f'; lx.lineWidth = 7; lx.beginPath(); lx.arc(x, y, 24, 0, Math.PI * 2); lx.stroke();
+    lx.strokeStyle = '#ffc928'; lx.lineWidth = 4; lx.beginPath(); lx.arc(x, y, 24, 0, Math.PI * 2); lx.moveTo(x - 34, y); lx.lineTo(x - 12, y); lx.moveTo(x + 12, y); lx.lineTo(x + 34, y); lx.moveTo(x, y - 34); lx.lineTo(x, y - 12); lx.moveTo(x, y + 12); lx.lineTo(x, y + 34); lx.stroke();
+  }
+}
+const ici = e => { const r = lc.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+lc.addEventListener('pointerdown', e => {
+  e.preventDefault(); if (!lVue) return;
+  try { lc.setPointerCapture(e.pointerId); } catch {}
+  doigts.set(e.pointerId, ici(e));
+  if (doigts.size === 1) geste = { tape: true, t: Date.now(), p: ici(e) }; else if (geste) geste.tape = false;
+});
+lc.addEventListener('pointermove', e => {
+  if (!doigts.has(e.pointerId) || !lVue) return;
+  const r = cadreLoupe(), avant = [...doigts.values()], p = ici(e); doigts.set(e.pointerId, p); const apres = [...doigts.values()];
+  if (apres.length === 1) {
+    if (geste && Math.hypot(p[0] - geste.p[0], p[1] - geste.p[1]) > 10) geste.tape = false;
+    if (geste && !geste.tape) { lVue.x += p[0] - avant[0][0]; lVue.y += p[1] - avant[0][1]; borner(r); }
+  } else {
+    const [a, b] = avant, [c, d] = apres, m = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2], m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    lVue.x += m[0] - m0[0]; lVue.y += m[1] - m0[1];
+    zoomer(r, Math.hypot(c[0] - d[0], c[1] - d[1]) / Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), m[0], m[1]);
+  }
+  peindreLoupe();
+});
+const lever = e => {
+  if (!doigts.delete(e.pointerId)) return;
+  if (!doigts.size && geste && geste.tape && Date.now() - geste.t < 400 && lVue) {
+    const [x, y] = geste.p, ix = (x - lVue.x) / lVue.s, iy = (y - lVue.y) / lVue.s;
+    if (ix >= 0 && iy >= 0 && ix <= lImg.naturalWidth && iy <= lImg.naturalHeight) tenter([ix, iy]); // une tape = une reponse
+  }
+  if (!doigts.size) geste = null;
+  peindreLoupe();
+};
+lc.addEventListener('pointerup', lever); lc.addEventListener('pointercancel', lever);
+lc.addEventListener('wheel', e => { e.preventDefault(); if (!lVue) return; const r = cadreLoupe(), [x, y] = ici(e); zoomer(r, e.deltaY < 0 ? 1.2 : 1 / 1.2, x, y); peindreLoupe(); }, { passive: false });
+for (const n of ['touchstart', 'touchmove', 'touchend', 'contextmenu', 'gesturestart']) lc.addEventListener(n, e => e.preventDefault(), { passive: false });
+lToutVoir.onclick = () => { lVue = null; peindreLoupe(); };
+addEventListener('resize', () => { if (lVue) { borner(cadreLoupe()); peindreLoupe(); } });
+async function tenter(p) {
+  if (lMarque) return; // une reponse deja en route
+  if (Date.now() < lBloque) { if (navigator.vibrate) navigator.vibrate(60); return; }
+  lMarque = p; peindreLoupe(); if (navigator.vibrate) navigator.vibrate(20);
+  const r = await api({ a: 'trouver', x: Math.round(p[0]), y: Math.round(p[1]) });
+  lMarque = null;
+  if (r.trouve) { if (navigator.vibrate) navigator.vibrate([60, 40, 160]); return; }
+  if (r.ok) { lRates.push(p); lBloque = Date.now() + (r.pause || 4000); if (navigator.vibrate) navigator.vibrate(250); }
+  else lAide.textContent = r.err || 'Raté.';
+  loupe.classList.add('rate'); setTimeout(() => loupe.classList.remove('rate'), 500);
+  peindreLoupe();
+}
+setInterval(() => {
+  if (loupe.hidden || !v || !v.t) return;
+  loupe.querySelector('.reste').textContent = v.t.fin ? Math.max(0, Math.ceil((v.t.fin - Date.now() - decalage) / 1000)) : '🔍';
+  loupe.classList.toggle('presse', !!v.t.fin);
+  const s = Math.ceil((lBloque - Date.now()) / 1000);
+  loupe.classList.toggle('bloque', s > 0);
+  if (s > 0) lAide.textContent = `❌ Raté, ce n'est pas lui ! Bloqué ${s} s…`; else if (lAide.textContent.startsWith('❌')) lAide.textContent = AIDE_LELE;
+}, 200);
 const carte = (a, b) => h('div', 'carte', h('big', '', a), b || '');
+// esquisse finie : le carnet entier, page par page, avec le nom de chaque coupable
+// chaque page peut partir sur la tele, ou pas : c'est le proprietaire qui decide
+function monCarnet(c) {
+  const w = v.t.vitrine, ici = n => !!w && w.id === id && w.p === n;
+  const bouton = n => {
+    const b = h('button', 'montrer' + (ici(n) ? ' on' : ''), ici(n) ? '🙈 RETIRER DE LA TÉLÉ' : '📺 MONTRER À LA TÉLÉ');
+    b.onclick = async () => { b.disabled = true; const r = await api({ a: 'montrer', p: ici(n) ? null : n }); b.disabled = false; if (!r.ok) b.textContent = r.err || 'Raté'; };
+    return b;
+  };
+  const l = c.pages.map((p, n) => p.d ? h('div', 'page', h('p', '', `${p.av} ${p.nom} a dessiné « ${p.pour} »`), p.d.length ? feuille(p.d, 600) : h('p', 'vide', 'Page blanche.'), bouton(n))
+    : h('div', 'page ' + (p.ok ? 'ok' : 'rate'), h('p', '', `${p.av} ${p.nom} a vu`), h('big', '', p.txt || 'rien du tout'), h('b', '', p.ok ? '✅ Trouvé' : '❌ Raté'), bouton(n)));
+  return h('div', 'mon-carnet', h('p', '', 'Ton carnet. À toi de choisir les pages qui passent à la télé :'), h('div', 'page depart', h('p', '', 'Ton mot secret'), h('big', '', c.mot)), ...l);
+}
 function afficher() {
   const moi = v.joueurs.find(j => j.id === id);
   if (!moi) { flux.close(); fermerCarnet(); return inscription('Tu as été viré du plateau. Reviens !'); }
   jets.hidden = false;
-  if (v.etape !== etapeVue) { etapeVue = v.etape; montre = false; }
-  manette(); ouvrirCarnet();
+  if (v.etape !== etapeVue) { etapeVue = v.etape; montre = false; vuMot = false; }
+  manette(); ouvrirCarnet(); ouvrirLoupe();
   const rang = [...v.joueurs].sort((a, b) => b.score - a.score).findIndex(j => j.id === id) + 1;
-  const k = JSON.stringify([v.etape, v.t && v.t.etat, v.t && v.t.montre, v.moi, moi.nom, moi.av, moi.score, rang, v.mot, montre, v.props, v.fini, v.t && v.t.reponse, v.t && v.t.cle, v.tache && v.tache.fini]);
+  const k = JSON.stringify([v.etape, v.t && v.t.etat, v.t && v.t.montre, v.moi, moi.nom, moi.av, moi.score, rang, v.mot, montre, vuMot, v.pret, v.mots && [v.mots.prets, v.mots.nb, v.mots.premier && v.mots.premier.id], v.props, v.fini, v.t && v.t.reponse, v.t && v.t.cle, v.tache && v.tache.fini, v.lele, v.monCarnet && v.monCarnet.pages.map(p => p.ok)]);
   if (k === cle) return;
   cle = k;
   const o = [h('div', 'haut', h('span', '', moi.av + ' ' + moi.nom), h('b', '', moi.score + ' 🏆'))];
@@ -162,10 +281,17 @@ function afficher() {
   else if (v.p === 'fiche') o.push(v.fiche.alias === moi.nom ? carte("C'est TOI.", 'Lève-toi. Salue la foule. Assume.') : carte(v.fiche.alias, 'Applaudis. Ou jette-lui un truc.'));
   else if (v.p === 'mots') {
     if (!v.mot) o.push(carte('Tu regardes cette partie', 'Tu joueras à la suivante.'));
-    else {
+    else if (v.pret || (v.mots && v.mots.premier)) {
+      const p = v.mots && v.mots.premier, b = h('button', 'revoir', montre ? 'CACHER' : 'REVOIR MON MOT');
+      b.onclick = () => { montre = !montre; afficher(); };
+      o.push(carte('Regarde la télé', !p ? `On attend les autres : ${v.mots.prets} / ${v.mots.nb} prêts.` : p.id === id ? "La roue a parlé : c'est TOI qui commences !" : `${p.av} ${p.nom} commence.`), b, montre ? carte(v.mot) : null);
+    } else {
+      if (montre) vuMot = true;
       const b = h('button', 'gros', montre ? 'CACHER' : 'VOIR MON MOT SECRET');
       b.onclick = () => { montre = !montre; afficher(); };
-      o.push(carte(montre ? v.mot : '🤫', montre ? (v.mot === 'PAS DE MOT' ? "Personne d'autre ne le sait. Écoute les autres, invente, et fais semblant." : 'Ne le dis à personne.') : 'Cache ton écran avant de regarder.'), b, montre && v.mot === 'PAS DE MOT' ? null : h('p', '', "Tu es peut-être l'undercover. Personne ne te préviendra."));
+      const pret = vuMot && v.mots ? h('button', 'gros pret', "J'AI MON MOT, JE SUIS PRÊT") : null;
+      if (pret) pret.onclick = async () => { pret.disabled = true; const r = await api({ a: 'pret' }); if (!r.ok) { cle = ''; afficher(); } };
+      o.push(carte(montre ? v.mot : '🤫', montre ? (v.mot === 'PAS DE MOT' ? "Personne d'autre ne le sait. Écoute les autres, invente, et fais semblant." : 'Ne le dis à personne.') : 'Cache ton écran avant de regarder.'), b, montre && v.mot === 'PAS DE MOT' ? null : h('p', '', "Tu es peut-être l'undercover. Personne ne te préviendra."), pret);
     }
   } else if (v.p === 'mini') {
     if (v.t.etat === 'revele') { const r = v.t.resultats.findIndex(x => x.id === id); o.push(r < 0 ? carte('Fini !', 'Tu étais spectateur.') : carte((r ? r + 1 + 'e' : '1er !') + '  +' + v.t.resultats[r].points, v.t.resultats[r].detail)); }
@@ -176,6 +302,12 @@ function afficher() {
     else if (t.etat === 'ouvert') o.push(v.tache ? carte('Rendu !', 'Plus de retouches. On attend les autres artistes.') : carte('Trop tard', 'La partie a commencé sans toi. Tu joueras la prochaine.'));
     else if (t.etat === 'feuillette') o.push(carte('Regarde la télé', t.feuille.de === moi.nom ? "C'est TON carnet. Vois ce qu'ils en ont fait." : `Le carnet de ${t.feuille.de}. Assume ta page.`));
     else o.push(r ? carte(r.points ? '+' + r.points : 'Zéro.', r.detail) : carte('Fini !', 'Tu étais spectateur.'));
+    if (v.monCarnet && t.etat !== 'ouvert') o.push(monCarnet(v.monCarnet));
+  } else if (v.p === 'lele') {
+    const t = v.t, L = v.lele || {};
+    if (t.etat === 'revele') { const g = t.gains[id] || 0; o.push(carte(g ? '+' + g : 'Zéro.', L.trouve ? `Trouvé en ${L.rang}${L.rang === 1 ? 'er' : 'e'}.` : "Regarde la télé : il était juste là. Juste LÀ.")); }
+    else if (L.trouve) o.push(carte(L.rang === 1 ? '🎯 1er !' : `🎯 ${L.rang}e`, 'Trouvé ! Chut, ne montre rien aux autres.'));
+    else o.push(carte("C'est fermé.", 'Regarde la télé.'));
   } else if (v.p === 'gout') gouter(o);
   else if (v.t) reponses(o);
   else o.push(carte(rang === 1 ? '1er !' : rang + 'e', v.p !== 'final' ? 'pour le moment' : rang === 1 ? "Le mamelon d'or est à toi." : "Le mamelon d'or t'échappe. Comme le reste."));
@@ -201,7 +333,7 @@ function gouter(o) {
 }
 function reponses(o) {
   const t = v.t, fini = t.etat === 'revele';
-  if (fini) { const g = t.gains[id] || 0; o.push(carte(g ? '+' + g : au(['Zéro.', 'Aïe.', 'Gênant.', 'Rien du tout.']), g ? 'mamelons' : 'Le jury est déçu.')); }
+  if (fini) { const g = t.gains[id] || 0; o.push(g < 0 ? carte(String(g), au(['Trop vite, et faux.', 'La précipitation, ça se paie.', 'Raté, et ça coûte.'])) : carte(g ? '+' + g : au(['Zéro.', 'Aïe.', 'Gênant.', 'Rien du tout.']), g ? 'mamelons' : 'Le jury est déçu.')); }
   else if (v.exclu) { o.push(carte("C'est TA playlist", 'Fais semblant de rien. +50 par personne qui se trompe.')); return; }
   else if (t.etat === 'annonce') o.push(carte('👀', t.montre ? 'Les candidates arrivent…' : 'Regarde bien la playlist sur la télé.'));
   else if (t.etat === 'verrou') o.push(h('p', '', 'Réponses verrouillées. Regarde la télé.'));
@@ -218,6 +350,7 @@ function reponses(o) {
   });
 }
 ['🧀', '🥔', '🐓', '🧦', '🎅', '🦐'].forEach(o => { const b = h('button', '', o); b.onclick = () => api({ a: 'lancer', o }); document.querySelector('.jets').append(b); });
+setInterval(() => { if (id && flux && flux.readyState === 1) api({ a: 'present', sid }); }, 5000); // signe de vie, sinon le serveur libere le surnom
 document.addEventListener('visibilitychange', () => { if (!document.hidden && id && v) connecter(); });
 id ? connecter() : inscription();
 </script></body></html>

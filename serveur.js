@@ -26,7 +26,7 @@ C.manches.forEach((m, mi) => {
   questions(m).forEach((_, qi) => {
     if (m.type === 'presentation') ETAPES.push({ p: 'fiche', m: mi, q: qi });
     else if (m.type === 'undercover') ETAPES.push({ p: 'mots', m: mi, q: qi }, { p: 'vote', m: mi, q: qi });
-    else ETAPES.push({ p: MINI[m.type] ? 'mini' : m.type === 'esquisse' ? 'esquisse' : m.type === 'chips' ? 'gout' : 'question', m: mi, q: qi });
+    else ETAPES.push({ p: MINI[m.type] ? 'mini' : m.type === 'esquisse' ? 'esquisse' : m.type === 'chips' ? 'gout' : m.type === 'lele' ? 'lele' : 'question', m: mi, q: qi });
   });
   if (m.type !== 'presentation') ETAPES.push({ p: 'scores', m: mi });
 });
@@ -45,9 +45,13 @@ construire();
 const sauver = () => fs.writeFileSync(SAUVE, JSON.stringify(S));
 
 const etape = () => ETAPES[S.i];
-const aReponses = e => ['question', 'vote', 'gout'].includes(e.p);
+const aReponses = e => ['question', 'vote', 'gout', 'lele'].includes(e.p);
 const SANS_MOT = 'PAS DE MOT'; // undercover : avec "sansMot": true, une personne de plus n'a aucun mot (elle seule le sait)
 const ESSAIS = 6;
+// ou est le lele : un clic rate bloque quelques secondes (sinon on tapote partout) ; les points vont a l'ordre d'arrivee
+const PAUSE_LELE = 4000, RANGS_LELE = [1, .8, .65, .5, .4, .3, .25, .2];
+const cibleLele = q => ({ x: +q.x || 0, y: +q.y || 0, r: +q.r || 80 });
+const trouvesLele = t => Object.entries(t.rep).sort((a, b) => a[1].t - b[1].t);
 const finiGout = l => l.some(x => x.v === 'exact') || (l.length >= ESSAIS && l.every(x => x.v));
 // cle stable : ajouter un paquet decale les etapes suivantes sans melanger les resultats
 const cleE = (e = etape()) => [e.p, e.m, e.q].join('-');
@@ -69,7 +73,8 @@ function armer() {
 // ---------- mini-jeux en direct (sumo, sprint) ----------
 let sim = null;
 const COULEURS = ['#ff5a4f', '#4f8dff', '#25c96a', '#b45cff', '#ff8a1f', '#14c4c0', '#ff5fb0', '#9aa31a'];
-const PLACES = [200, 120, 80, 50, 30, 10];
+// sprint et sumo : points par place, plus KO_PTS par ejection au sumo (KO_MAX au plus)
+const PLACES = [250, 170, 120, 80, 50, 30, 15, 5], KO_PTS = 20, KO_MAX = 5;
 function arreterSim() { if (sim) { clearInterval(sim.horloge); sim = null; } }
 function lancerMini() {
   const e = etape(), t = tour(), type = C.manches[e.m].type;
@@ -93,7 +98,7 @@ function finirMini() {
   if (!sim) return;
   const { jeu, t } = sim; arreterSim();
   t.resultats = jeu.classement().map((r, rang) => {
-    const q = t.equipe[r.i], n = (PLACES[rang] || 0) + r.ko * 25, j = !q.bot && joueur(q.id);
+    const q = t.equipe[r.i], n = (PLACES[rang] || 0) + Math.min(r.ko, KO_MAX) * KO_PTS, j = !q.bot && joueur(q.id);
     if (j) { j.score += n; t.gains[q.id] = n; }
     return { id: q.id, nom: q.nom, av: q.av, detail: r.detail, points: n };
   });
@@ -121,7 +126,7 @@ function lancerEsquisse() {
 }
 function finirTour() {
   const t = tour();
-  if (CARNETS.avancer(t)) ouvrirTour(); else { clearTimeout(minuteur); t.etat = 'feuillette'; }
+  if (CARNETS.avancer(t)) ouvrirTour(); else { clearTimeout(minuteur); t.etat = 'feuillette'; CARNETS.feuilleter(t, 1); }
 }
 function suiteEsquisse(t) {
   if (t.etat === 'attente') lancerEsquisse();
@@ -148,9 +153,14 @@ function entrer() {
     const ids = S.joueurs.map(j => j.id);
     const traitre = ids[crypto.randomInt(ids.length)], reste = ids.filter(x => x !== traitre);
     const vide = questions(C.manches[e.m])[e.q].sansMot && reste.length > 1 ? reste[crypto.randomInt(reste.length)] : null;
-    S.roles[cleE()] = { ids, traitre, vide };
+    S.roles[cleE()] = { ids, traitre, vide, prets: {} };
   }
+  if (e.p === 'mots' && S.roles[cleE()] && !S.roles[cleE()].prets) S.roles[cleE()].prets = {}; // partie sauvegardee avant la roue
+  if (e.p === 'lele' && !tour()) { const d = Date.now(); S.tours[cleE()] = { etat: 'ouvert', lele: true, opts: [], rep: {}, essais: {}, depart: d, debut: d, fin: 0, gains: {} }; }
   if (e.p === 'gout' && !tour()) S.tours[cleE()] = { etat: 'ouvert', libre: true, opts: [], props: {}, rep: {}, gains: {}, n: 0 };
+  // question deja passee sans aucune reponse (on a clique trop vite, ou on revient en arriere) : on la rejoue avec un chrono neuf.
+  // Sans reponse, elle n'a donne aucun point : rien a annuler.
+  if (e.p === 'question' && tour() && !Object.keys(tour().rep).length && (tour().etat !== 'ouvert' || (tour().fin && tour().fin < Date.now()))) delete S.tours[cleE()];
   if (aReponses(e) && !tour()) {
     const m = C.manches[e.m], q = questions(m)[e.q];
     let opts, bonne, bonnes, exclu = null;
@@ -176,7 +186,9 @@ function compter() {
   const e = etape(), t = tour(), gain = C.manches[e.m].gain || 100;
   const donner = (id, n) => { const j = joueur(id); if (j && n) { j.score += n; t.gains[id] = (t.gains[id] || 0) + n; } };
   const votes = Object.entries(t.rep);
-  if (e.p === 'gout') {
+  if (e.p === 'lele') {
+    trouvesLele(t).forEach(([id], k) => donner(id, Math.round(gain * (RANGS_LELE[k] || RANGS_LELE[RANGS_LELE.length - 1]))));
+  } else if (e.p === 'gout') {
     for (const [id, l] of Object.entries(t.props)) donner(id, l.some(x => x.v === 'exact') ? gain : l.some(x => x.v === 'partiel') ? Math.round(gain / 2) : 0);
   } else if (e.p === 'vote') {
     const nb = t.opts.map((_, i) => votes.filter(([, r]) => r.c === i).length), max = Math.max(0, ...nb);
@@ -186,6 +198,16 @@ function compter() {
       if (b === elu) votes.forEach(([id, r]) => { if (r.c === b) donner(id, gain); });
       else donner(t.opts[b].pid, gain * 2);
     }
+  } else if (C.manches[e.m].vitesse) {
+    // manche eclair : les points fondent tres vite, et le premier juste touche un bonus
+    // (gain 25, 10 s : 1 s = 41, 2 s = 32, 3 s = 25, 5 s = 13, au-dela 10 ; +13 au premier)
+    // une erreur coute 2 x gain : repondre au hasard le plus vite possible ne rapporte rien en moyenne
+    const justes = votes.filter(([, r]) => r.c === t.bonne).sort((a, b) => a[1].t - b[1].t);
+    justes.forEach(([id, r], k) => {
+      const reste = Math.max(0, 1 - (r.t - t.debut) / (t.fin - t.debut));
+      donner(id, Math.max(10, Math.round(gain * 2 * reste * reste)) + (k === 0 ? Math.round(gain / 2) : 0));
+    });
+    votes.forEach(([id, r]) => { if (r.c !== t.bonne) donner(id, -gain * 2); }); // repondre trop vite a un prix
   } else {
     votes.forEach(([id, r]) => {
       if (r.c === t.bonne) donner(id, gain + Math.round(gain / 2 * Math.max(0, 1 - (r.t - t.debut) / (t.fin - t.debut))));
@@ -194,23 +216,33 @@ function compter() {
   }
 }
 
+// undercover : quand tout le monde est pret, la roue de la tele designe qui parle en premier.
+// Jamais la personne sans mot (elle doit d'abord entendre les autres). L'undercover peut tomber : sinon, le premier serait innocente d'office.
+function tirerPremier(r) {
+  const la = r.ids.filter(x => joueur(x) && x !== r.vide), ici = la.filter(connecte), l = ici.length ? ici : la;
+  if (!l.length) return;
+  r.premier = l[crypto.randomInt(l.length)]; r.tirage = Date.now();
+}
 const dernierPaquet = () => ['gout', 'mini', 'esquisse'].includes(etape().p) && etape().q === questions(C.manches[etape().m]).length - 1;
 function suivant() {
   const t = tour();
   if (etape().p === 'gout' && t.etat === 'verrou' && !S.paquets[etape().q].reponse) return; // il faut d'abord ecrire la reponse
   if (etape().p === 'mini' && t.etat !== 'revele') { if (t.etat === 'attente') lancerMini(); return; }
+  if (etape().p === 'esquisse' && t.vitrine) { t.vitrine = null; return; } // on retire d'abord la page qu'un joueur montre
   if (etape().p === 'esquisse' && t.etat !== 'revele') return suiteEsquisse(t);
+  if (etape().p === 'mots') { const r = S.roles[cleE()]; if (r && !r.premier && r.prets) { tirerPremier(r); if (r.premier) return; } }
   if (t && t.etat === 'annonce') {
     if (++t.montre >= t.opts.length) { t.etat = 'ouvert'; t.debut = Date.now(); t.fin = t.debut + (C.manches[etape().m].duree || 30) * 1000; armer(); }
     return;
   }
-  if (dernierPaquet() && t.etat === 'revele') return; // le presentateur choisit : un autre paquet ou terminer
+  // dernier paquet revele : SUITE passe au jeu suivant (rejouer = touche N ou bouton de la regie)
   if (aReponses(etape()) && t && t.etat === 'ouvert') t.etat = 'verrou';
   else if (aReponses(etape()) && t && t.etat === 'verrou') { compter(); t.etat = 'revele'; }
   else if (S.i < ETAPES.length - 1) { S.i++; entrer(); }
 }
 function precedent() {
   const t = tour();
+  if (etape().p === 'esquisse' && t && t.vitrine) { t.vitrine = null; return; }
   if (etape().p === 'esquisse' && t && t.etat === 'feuillette' && CARNETS.feuilleter(t, -1)) return; // on tourne la page dans l'autre sens
   if (S.i > 0) { S.i--; entrer(); }
 }
@@ -246,6 +278,10 @@ function vue(c) {
     if (e.p === 'esquisse') {
       Object.assign(v.t, { regles: m.regles, partie: t.partie, resultats: t.resultats, k: t.k, nb: t.nb, dessine: t.etat === 'ouvert' && CARNETS.dessine(t) });
       if (c.role === 'joueur' && t.etat === 'ouvert') v.tache = CARNETS.tache(t, c.id);
+      if (c.role === 'joueur' && t.carnets && t.etat !== 'ouvert') { // partie finie : chacun recoit son carnet en entier, pour montrer qui a massacre son mot
+        const i = t.equipe.findIndex(x => x.id === c.id), l = t.carnets[i];
+        if (l) v.monCarnet = { mot: l.mot, pages: l.pages.map(p => ({ nom: t.equipe[p.par].nom, av: t.equipe[p.par].av, pour: p.pour, txt: p.txt, ok: p.ok, d: p.d })) };
+      }
       if (c.role === 'regie') v.choixPaquet = fini && dernierPaquet();
       if (t.etat === 'feuillette') {
         const l = t.carnets[t.carnet], qui = i => t.equipe[i];
@@ -253,7 +289,19 @@ function vue(c) {
         // les dessins ne partent que vers la tele, et seulement les pages deja tournees
         if (c.role !== 'joueur') Object.assign(v.t.feuille, { mot: l.mot, pages: l.pages.slice(0, t.page).map(p => ({ nom: qui(p.par).nom, av: qui(p.par).av, pour: p.pour, txt: p.txt, ok: p.ok, dessin: !!p.d, d: c.role === 'tv' ? p.d : undefined })) });
       }
-      v.t.cle = [t.k, t.carnet, t.page, t.etat === 'feuillette' && t.carnets[t.carnet].pages.map(p => +!!p.ok).join('')].join('|');
+      if (t.vitrine) {
+        const i = t.equipe.findIndex(x => x.id === t.vitrine.id), l = t.carnets[i], p = l.pages[t.vitrine.p], qui = n => t.equipe[n];
+        v.t.vitrine = { id: t.vitrine.id, p: t.vitrine.p, nom: qui(i).nom };
+        if (c.role === 'tv') Object.assign(v.t.vitrine, { av: qui(i).av, mot: l.mot, nb: l.pages.length, page: { nom: qui(p.par).nom, av: qui(p.par).av, pour: p.pour, txt: p.txt, ok: p.ok, dessin: !!p.d, d: p.d || (l.pages[t.vitrine.p - 1] || {}).d || [] } });
+      }
+      v.t.cle = [t.k, t.carnet, t.page, t.vitrine ? t.vitrine.id + ':' + t.vitrine.p : '', t.etat === 'feuillette' && t.carnets[t.carnet].pages.map(p => +!!p.ok).join('')].join('|');
+    }
+    if (t.lele) {
+      const L = v.t.lele = { image: q.image, trouves: trouvesLele(t).map(([id, r]) => ({ id, s: Math.round((r.t - (t.depart || t.debut)) / 1000) })) };
+      if (fini || c.role === 'regie') L.cible = cibleLele(q); // jamais vers les telephones avant la fin
+      if (fini && c.role === 'tv') L.essais = Object.entries(t.essais).map(([id, l]) => ({ id, l: l.map(p => [p[0], p[1]]) }));
+      if (c.role === 'joueur') { const l = t.essais[c.id] || []; v.lele = { trouve: !!t.rep[c.id], rang: L.trouves.findIndex(x => x.id === c.id) + 1, rates: l.length }; }
+      if (c.role === 'regie') v.secret = `Le Lélé est à x=${L.cible.x}, y=${L.cible.y} (rayon ${L.cible.r} px) · trouvé par ${L.trouves.length}`;
     }
     if (t.libre) {
       // pendant la degustation, les mots ne partent que vers leur auteur et la regie
@@ -265,10 +313,17 @@ function vue(c) {
       if (c.role === 'regie') v.aJuger = Object.entries(t.props).flatMap(([id, l]) => l.map((x, n) => ({ id, n, txt: x.txt, v: x.v, ordre: x.ordre }))).sort((a, b) => a.ordre - b.ordre);
     }
     if (c.role === 'joueur') { v.moi = t.rep[c.id] ? t.rep[c.id].c : null; v.exclu = t.exclu === c.id; }
-    if (c.role === 'regie' && !t.libre && !['mini', 'esquisse'].includes(e.p)) v.secret = 'Bonne réponse : ' + ((t.bonnes || [t.bonne]).map(i => t.opts[i] && t.opts[i].label).filter(Boolean).join(' ou ') || '?');
+    if (c.role === 'regie' && t.exclu) v.t.exclu = t.exclu; // la proprio de la playlist ne vote pas
+    if (c.role === 'regie' && !t.libre && !['mini', 'esquisse', 'lele'].includes(e.p)) v.secret = 'Bonne réponse : ' + ((t.bonnes || [t.bonne]).map(i => t.opts[i] && t.opts[i].label).filter(Boolean).join(' ou ') || '?');
   }
   if (e.p === 'mots') {
     const r = S.roles[cleE()];
+    if (r && r.prets) {
+      const qui = r.ids.map(joueur).filter(Boolean), p = joueur(r.premier);
+      v.mots = { prets: qui.filter(j => r.prets[j.id]).length, nb: qui.length, premier: p ? { id: p.id, nom: p.nom, av: p.av } : null, tirage: r.tirage };
+      if (c.role === 'tv') v.mots.roue = qui.map(j => ({ id: j.id, nom: j.nom, av: j.av, pret: !!r.prets[j.id] }));
+      if (c.role === 'joueur') v.pret = !!r.prets[c.id];
+    }
     if (c.role === 'joueur' && r && r.ids.includes(c.id)) v.mot = r.traitre === c.id ? q.undercover : r.vide === c.id ? SANS_MOT : q.civils;
     if (c.role === 'regie' && r) v.secret = `Undercover : ${(joueur(r.traitre) || {}).nom} (« ${q.undercover} » contre « ${q.civils} »)` + (r.vide ? ` · Sans mot : ${(joueur(r.vide) || {}).nom}` : '');
   }
@@ -310,7 +365,7 @@ function action(d, req) {
     const c = C.joueurs.find(x => x.nom === d.nom);
     if (!c) return [400, { err: 'Choisis un surnom dans la liste.' }];
     let j = S.joueurs.find(x => x.vrai === c.nom);
-    if (j && connecte(j.id)) return [409, { err: 'Ce surnom est déjà pris.' }];
+    if (j && connecte(j.id)) return [409, { err: "Ce surnom est déjà pris. Si c'est toi sur un autre téléphone, il se libère tout seul en moins de 30 secondes." }];
     if (!j) { j = { id: crypto.randomUUID(), score: 0 }; S.joueurs.push(j); }
     Object.assign(j, { vrai: c.nom, nom: c.alias, av: c.av }); diffuser();
     effet({ type: 'arrivee', nom: j.nom, av: j.av });
@@ -324,10 +379,44 @@ function action(d, req) {
     effet({ type: 'reponse' }); diffuser();
     return [200, {}];
   }
+  if (d.a === 'trouver') { // ou est le lele : x, y en pixels de l'image d'origine
+    const t = tour(), j = joueur(d.id), e = etape(), x = +d.x, y = +d.y, n = Date.now();
+    if (!j || e.p !== 'lele' || !t || t.etat !== 'ouvert' || t.rep[j.id]) return [409, { err: 'Trop tard.' }];
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return [400, { err: 'Touche un endroit de l\'image.' }];
+    const l = t.essais[j.id] = t.essais[j.id] || [], dernier = l[l.length - 1];
+    if (dernier && n - dernier[2] < PAUSE_LELE) return [429, { err: 'Doucement. Attends un peu.' }];
+    const c = cibleLele(questions(C.manches[e.m])[e.q]);
+    if (Math.hypot(x - c.x, y - c.y) > c.r) { l.push([Math.round(x), Math.round(y), n]); diffuser(); return [200, { trouve: false, pause: PAUSE_LELE }]; }
+    t.rep[j.id] = { t: n, x: Math.round(x), y: Math.round(y) };
+    const rang = Object.keys(t.rep).length, chrono = C.manches[e.m].chrono || 30;
+    if (rang === 1) { t.debut = n; t.fin = n + chrono * 1000; armer(); } // le premier qui le trouve lance le compte a rebours pour les autres
+    effet({ type: 'trouve', av: j.av, nom: j.nom, rang, chrono });
+    if (S.joueurs.filter(x => connecte(x.id)).every(x => t.rep[x.id])) t.etat = 'verrou';
+    diffuser();
+    return [200, { trouve: true }];
+  }
+  if (d.a === 'pret') {
+    const r = etape().p === 'mots' && S.roles[cleE()], j = joueur(d.id);
+    if (!j || !r || !r.prets || !r.ids.includes(j.id) || r.premier) return [409, { err: 'Trop tard.' }];
+    r.prets[j.id] = true;
+    // on n'attend pas un telephone eteint : seuls les joueurs encore connectes comptent
+    if (r.ids.filter(x => joueur(x) && connecte(x)).every(x => r.prets[x])) tirerPremier(r);
+    effet({ type: 'reponse' }); diffuser();
+    return [200, {}];
+  }
   if (d.a === 'jouer') { // appuis en direct : aucune diffusion ici, la partie envoie ses propres images
     const i = sim && sim.t.partie === d.partie ? sim.t.equipe.findIndex(x => x.id === d.id) : -1;
     if (i < 0) return [409, {}];
     sim.jeu.entree(i, d);
+    return [200, {}];
+  }
+  if (d.a === 'montrer') { // esquisse finie : un joueur met une page de SON carnet sur la tele (p = null pour la retirer)
+    const t = tour(), j = joueur(d.id), i = t && t.carnets ? t.equipe.findIndex(x => x.id === d.id) : -1;
+    if (!j || etape().p !== 'esquisse' || i < 0 || !['feuillette', 'revele'].includes(t.etat)) return [409, { err: 'Pas maintenant.' }];
+    if (d.p == null) { if (t.vitrine && t.vitrine.id === j.id) t.vitrine = null; }
+    else if (!t.carnets[i].pages[d.p]) return [409, { err: 'Page introuvable.' }];
+    else t.vitrine = { id: j.id, p: d.p | 0 };
+    diffuser();
     return [200, {}];
   }
   if (d.a === 'carnet') {
@@ -349,6 +438,11 @@ function action(d, req) {
     if (l.length >= ESSAIS || l.some(x => !x.v || x.v === 'exact')) return [409, { err: 'Attends le verdict.' }];
     l.push({ txt, v: null, ordre: t.n++ });
     effet({ type: 'reponse' }); diffuser();
+    return [200, {}];
+  }
+  if (d.a === 'present') { // signe de vie du telephone (voir le menage plus bas)
+    if (!joueur(d.id)) return [404, {}];
+    for (const c of clients) if (c.id === d.id && c.sid === d.sid) c.vu = Date.now();
     return [200, {}];
   }
   if (d.a === 'lancer') {
@@ -374,6 +468,12 @@ function action(d, req) {
   }
   else if (d.a === 'arreter') { finirMini(); return [200, {}]; }
   else if (d.a === 'finale') { S.i = ETAPES.length - 1; entrer(); }
+  else if (d.a === 'sauter') { // jeu bugge : on passe direct a l'intro du jeu suivant (les points deja gagnes restent)
+    const m = etape().m;
+    if (m == null) return [409, { err: 'Pas de jeu en cours.' }];
+    const j = ETAPES.findIndex((x, k) => k > S.i && x.m !== m);
+    S.i = j < 0 ? ETAPES.length - 1 : j; entrer();
+  }
   else if (d.a === 'corriger') { // esquisse : le presentateur a toujours raison
     const t = tour(), p = etape().p === 'esquisse' && t.etat === 'feuillette' && t.carnets[t.carnet].pages[t.page - 1];
     if (!p || p.d) return [409, { err: 'Pas maintenant.' }];
@@ -394,7 +494,7 @@ function action(d, req) {
 const serveur = http.createServer((req, res) => {
   let u; try { u = new URL(req.url, 'http://x'); } catch { return json(res, 400, {}); }
   if (u.pathname === '/flux') {
-    const c = { res, role: u.searchParams.get('role'), id: u.searchParams.get('id') };
+    const c = { res, role: u.searchParams.get('role'), id: u.searchParams.get('id'), sid: u.searchParams.get('sid'), vu: Date.now() };
     if (c.role === 'regie' && !local(req) && u.searchParams.get('pin') !== S.pin) return json(res, 403, {});
     if (c.role === 'joueur' && !joueur(c.id)) return json(res, 404, {});
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
@@ -421,6 +521,14 @@ const serveur = http.createServer((req, res) => {
   });
 });
 setInterval(() => { for (const c of clients) c.res.write(': ping\n\n'); }, 15000);
+// Un telephone qui s'eteint d'un coup (batterie, wifi coupe) ne ferme pas sa connexion : sans ce menage,
+// son surnom resterait « deja pris » pendant des minutes et le joueur ne pourrait pas revenir avec un autre telephone.
+const SILENCE = 25000;
+setInterval(() => {
+  let parti = false;
+  for (const c of clients) if (c.role === 'joueur' && Date.now() - c.vu > SILENCE) { clients.delete(c); c.res.destroy(); parti = true; }
+  if (parti) diffuser();
+}, 5000);
 serveur.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `\nLe jeu tourne deja (port ${PORT} occupe). Ferme l'autre fenetre noire.` : e); process.exit(1); });
 (async () => {
   URL_JEU = `http://${process.env.IP || await adresseActive() || adresseSecours()}:${PORT}`;
