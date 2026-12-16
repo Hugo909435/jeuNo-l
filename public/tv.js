@@ -314,7 +314,7 @@ const enJeu = () => !!(v && v.p === 'mini' && v.t.etat === 'ouvert');
 const balade = () => !!(v && v.p === 'question' && v.manche.type === 'playlist' && v.t.etat === 'revele');
 const aLire = () => enQuestion() || !!(v && (['fiche', 'lobby', 'mots'].includes(v.p) || (v.t && ['attente', 'annonce', 'feuillette'].includes(v.t.etat))));
 const enQuestion = () => !!(v && v.t && v.t.etat === 'ouvert');
-function mains(m) { MAINS[m || au(enJeu() ? [v.t.jeu === 'sumo' ? 'cotes' : 'haut'] : balade() ? ['bas'] : v && v.p === 'lobby' ? SALON : aLire() ? CALMES : Object.keys(MAINS))](); son.boing(); }
+function mains(m, silence) { MAINS[m || au(enJeu() ? [v.t.jeu === 'sumo' ? 'cotes' : 'haut'] : balade() ? ['bas'] : v && v.p === 'lobby' ? SALON : aLire() ? CALMES : Object.keys(MAINS))](); if (!silence) son.boing(); }
 
 const BETISES = ['🧀', '🎅', '🦐', '🥔', '🐓', '🧦', '🎷', '🦆', '🍖', '🛒', '🪩', '🚜'];
 function emojis(n = 26) {
@@ -916,28 +916,28 @@ function afficher(n) {
   ui.replaceChildren(ECRANS[n.p]());
   defiler(n);
   if (premier) return;
-  if (n.p === 'intro') { son.fanfare(); mains(au(['kaleido', 'armee', 'geant'])); }
-  else if (n.p === 'fiche') { flash(); son.fanfare(); setTimeout(() => son.splash(), 600); }
+  if (n.p === 'intro') mains(au(['kaleido', 'armee', 'geant']), true); // changement de slide : pas de son
+  else if (n.p === 'fiche') flash();
   else if (n.p === 'final') {
     son.fanfare();
     setTimeout(() => { mains('kaleido'); emojis(50); son.gagne(); }, 2600);
     setTimeout(() => mains('armee'), 8000);
-  } else if (n.p === 'scores') { son.gagne(); mains('cotes'); }
-  else if (n.p === 'mini') { if (n.t.etat === 'revele') { flash(); son.fanfare(); emojis(40); mains('armee'); } else son.boing(); }
+  } else if (n.p === 'scores') mains('cotes', true);
+  else if (n.p === 'mini') { if (n.t.etat === 'revele') { flash(); son.fanfare(); emojis(40); mains('armee'); } }
   else if (n.p === 'esquisse' && n.t.etat !== 'ouvert') {
     const f = n.t.feuille, p = n.t.vitrine ? n.t.vitrine.page : f && f.pages[f.page - 1];
     if (n.t.vitrine) son.valide();
     else if (n.t.etat === 'revele') { flash(); son.fanfare(); emojis(40); mains('armee'); }
-    else if (!p) son.boing();
+    else if (!p) { /* simple changement d'ecran : pas de son */ }
     else if (p.dessin) son.valide();
     else if (p.ok) { flash(); son.gagne(); emojis(16); }
     else son.trombone();
   } else if (n.p === 'mots' && n.mots && n.mots.premier) { /* la roue fait son propre bruit */ }
-  else if (n.t && n.t.etat === 'verrou') son.suspense();
+  else if (n.t && n.t.etat === 'verrou') { /* verrouillage : pas de son */ }
   else if (n.t && n.t.etat === 'revele') {
     if (Object.values(n.t.gains).some(g => g > 0)) { flash(); son.gagne(); emojis(24); } else { son.trombone(); mains(balade() ? 'bas' : 'geant'); }
-  } else if (n.t && n.t.montre) { son.boing(); note(392, .5, { q: .25, type: 'sawtooth', v: .1 }); note(523, .6, { q: .25, type: 'sawtooth', v: .1 }); }
-  else son.boing();
+  }
+  // simple changement d'ecran : pas de son
 }
 let derniereSec = -1;
 setInterval(() => {

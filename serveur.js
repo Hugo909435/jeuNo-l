@@ -25,7 +25,7 @@ C.manches.forEach((m, mi) => {
   ETAPES.push({ p: 'intro', m: mi });
   questions(m).forEach((_, qi) => {
     if (m.type === 'presentation') ETAPES.push({ p: 'fiche', m: mi, q: qi });
-    else if (m.type === 'undercover') ETAPES.push({ p: 'mots', m: mi, q: qi }, { p: 'vote', m: mi, q: qi });
+    else if (m.type === 'undercover') ETAPES.push({ p: 'mots', m: mi, q: qi }); // le vote se fait sur place, pas sur l'appli
     else ETAPES.push({ p: MINI[m.type] ? 'mini' : m.type === 'esquisse' ? 'esquisse' : m.type === 'chips' ? 'gout' : m.type === 'lele' ? 'lele' : 'question', m: mi, q: qi });
   });
   if (m.type !== 'presentation') ETAPES.push({ p: 'scores', m: mi });
