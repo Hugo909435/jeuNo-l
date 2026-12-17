@@ -465,7 +465,7 @@
         "LéLé le Diable a souri en 2019. L'enquête est toujours en cours.",
         "Djéstar annonce un featuring avec une pastille pour la gorge",
         "Mi-parcours : la dignité des candidats n'a toujours pas été retrouvée",
-        "Conseiller d'orientation : « Maxime a répondu : barbare niveau 9 »",
+        "EMPLOI : l'ancien conseiller d'orientation de Max élève désormais des chèvres. Il va mieux.",
         "Aziz le Brigand a un alibi : il mangeait du couscous. C'était justement le couscous volé.",
         "ARMÉE : Timot la Vitesse bientôt sous les drapeaux. L'ennemi s'entraîne déjà à courir."
       ]
@@ -601,16 +601,16 @@
       "texte": "Ne sait pas quoi faire de sa vie, à part jouer à Clash of Clans toute la journée. Son village va très bien, merci.",
       "stats": [
         [
-          "Hôtel de ville",
+          "Autorité",
+          1
+        ],
+        [
+          "Respect du clan",
+          0
+        ],
+        [
+          "« Gros porc » reçus aujourd'hui",
           100
-        ],
-        [
-          "Projet de vie",
-          2
-        ],
-        [
-          "Joie de lutin",
-          88
         ]
       ]
     },
